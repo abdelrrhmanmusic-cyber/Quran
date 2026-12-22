@@ -11,6 +11,6 @@ window.APP_CONFIG = {
   };
   cloudinary: {
     cloudName: "opb5bwgd",
-    uploadPreset: "Moamalat One"
+    uploadPreset: "moamalatone"
     
 };
