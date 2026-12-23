@@ -95,6 +95,14 @@ main{max-width:1000px;margin:0 auto;padding:var(--s6) var(--s3) var(--s5)}
 .idots{flex:1 1 auto;min-width:14px;align-self:center;margin:6px 6px 0;border-bottom:2px dotted #E3DDCC;opacity:.85}
 @media(min-width:680px){.iname{font-size:17px}.item{padding:10px 15px}}
 .iacts{display:flex;align-items:center;gap:8px;flex-shrink:0}
+/* the press belongs to the tapped button, not to the whole row */
+.item,.item *{-webkit-tap-highlight-color:transparent}
+.item:focus,.item:focus-visible,.item:active{outline:none}
+.act:focus:not(:focus-visible){outline:none}
+.act:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.act.play:active{background:rgba(166,222,92,.62)}
+.act.dl:active{background:var(--green-deep)}
+.act.read:active{background:var(--green-deep)}
 .act{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;transition:background .18s,transform .12s,opacity .18s}
 .act:active{transform:scale(.94)}
 .act svg{width:15px;height:15px}
