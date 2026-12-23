@@ -161,6 +161,7 @@ quran-madina-html[data-qmh-text-scheme="dark"] .quran-madina-html-letter{
    without touching the name text's own visibility. */
 quran-madina-html-line:has(.quran-madina-html-sura-start){
   position: relative;
+  color: var(--num, #183E2A);
 }
 quran-madina-html-line:has(.quran-madina-html-sura-start)::before{
   content: "";
@@ -268,11 +269,20 @@ quran-madina-html[actions=""] quran-madina-html-header svg {
     text-align:center; padding:6px 0 calc(8px + env(safe-area-inset-bottom));
     font-size:16px; font-weight:700; letter-spacing:.3px; line-height:1.15;
     font-family:'Baloo','Rubik',sans-serif; }
-  /* theme toggle: fixed over the empty bottom-start corner so it never changes the page's layout */
-  #themeBtn{ position:fixed; bottom:calc(6px + env(safe-area-inset-bottom)); inset-inline-start:8px;
-    width:32px; height:32px; padding:0; z-index:20; display:flex; align-items:center; justify-content:center;
-    border-radius:50%; border:1px solid var(--chip); background:var(--desk); color:var(--ink);
-    cursor:pointer; -webkit-tap-highlight-color:transparent; opacity:.9; }
+  /* page header: sura name between two green rules, page number at the start, theme toggle at the end.
+     It is an overlay, so it never reflows the mushaf page. */
+  #phead{ position:absolute; top:2px; left:0; right:0; height:30px; z-index:6;
+    display:flex; align-items:center; justify-content:center;
+    border-top:1.5px solid var(--num); border-bottom:1.5px solid var(--num);
+    color:var(--num); pointer-events:none; direction:rtl; }
+  #phName{ font-family:'QMH New Madina','Baloo',serif; font-size:15px; line-height:1; white-space:nowrap;
+    transform:translateY(-1px); }
+  #phNum{ position:absolute; inset-inline-start:10px; font-family:'Baloo','Rubik',sans-serif;
+    font-size:12px; font-weight:700; letter-spacing:.2px; }
+  #themeBtn{ position:absolute; inset-inline-end:4px; top:50%; transform:translateY(-50%);
+    width:26px; height:26px; padding:0; z-index:7; display:flex; align-items:center; justify-content:center;
+    border-radius:50%; border:1px solid var(--chip); background:var(--desk); color:var(--num);
+    cursor:pointer; pointer-events:auto; -webkit-tap-highlight-color:transparent; opacity:.9; }
   #themeBtn:active{ background:var(--chip); }
   #spin{ display:none; width:18px; height:18px; box-sizing:border-box; border-radius:50%;
     border:2px solid var(--chip); border-top-color:var(--num);
@@ -290,15 +300,16 @@ quran-madina-html[actions=""] quran-madina-html-header svg {
 
 <div id="app">
   <main id="main">
+    <header id="phead"><span id="phNum"></span><span id="phName"></span><button id="themeBtn" type="button" aria-label="تبديل الوضع الليلي" title="تبديل الوضع الليلي">
+    <svg id="icoMoon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20.4 14.6A8.7 8.7 0 0 1 9.4 3.6a8.7 8.7 0 1 0 11 11z" fill="currentColor"/></svg>
+    <svg id="icoSun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></g></svg>
+  </button>
+    </header>
     <div class="slot" id="slotA"><div class="zbox"><quran-madina-html id="pageA" page="0"></quran-madina-html></div></div>
     <div class="slot" id="slotB"><div class="zbox"><quran-madina-html id="pageB" page="1"></quran-madina-html></div></div>
   </main>
 
-  <footer><span id="spin" class="on" aria-hidden="true"></span><span id="num">صفحة ١ من ٦٠٤</span></footer>
-  <button id="themeBtn" type="button" aria-label="تبديل الوضع الليلي" title="تبديل الوضع الليلي">
-    <svg id="icoMoon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20.4 14.6A8.7 8.7 0 0 1 9.4 3.6a8.7 8.7 0 1 0 11 11z" fill="currentColor"/></svg>
-    <svg id="icoSun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="display:none"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></g></svg>
-  </button>
+  <footer><span id="spin" class="on" aria-hidden="true"></span><span id="num" style="visibility:hidden">صفحة ١ من ٦٠٤</span></footer>
 </div>
 
 
@@ -2161,6 +2172,8 @@ var QMH_ASSETS = {"assets/db/v2/Madina-1441H.json": "{\"version\":2,\"layout\":\
 
   var main = document.getElementById('main');
   var numEl = document.getElementById('num');
+  var phNum = document.getElementById('phNum');
+  var phName = document.getElementById('phName');
   var spinEl = document.getElementById('spin');
   function setLoading(on){ if (spinEl) spinEl.classList.toggle('on', !!on); }
 
@@ -2205,7 +2218,7 @@ var QMH_ASSETS = {"assets/db/v2/Madina-1441H.json": "{\"version\":2,\"layout\":\
         h = Math.max(s.el.offsetHeight, s.el.scrollHeight);
     // guard: a page that has not rendered yet measures tiny — do not scale it up
     if (w < 140 || h < 200) return;
-    var aw = main.clientWidth - 16, ah = main.clientHeight - 8;   // page padding
+    var aw = main.clientWidth - 16, ah = main.clientHeight - 8 - 34;   // page padding + page header band
     fitScale = Math.max(0.2, Math.min(2, Math.min(aw / w, ah / h) * 0.985));
     clampPan(); apply();
   }
@@ -2230,7 +2243,7 @@ var QMH_ASSETS = {"assets/db/v2/Madina-1441H.json": "{\"version\":2,\"layout\":\
   function turn(dir){                      // dir > 0 = next page
     if (busy) return;
     var target = cur + dir;
-    if (target < lo || target > hi) return;
+    if (target < 1 || target > TOTAL) return;
     busy = true;
 
     var from = A(), to = B();
@@ -2268,7 +2281,7 @@ var QMH_ASSETS = {"assets/db/v2/Madina-1441H.json": "{\"version\":2,\"layout\":\
   }
 
   function show(n){
-    n = Math.max(lo, Math.min(hi, n|0 || lo));
+    n = Math.max(1, Math.min(TOTAL, n|0 || 1));
     cur = n;
     act = 0;
     setActive();
@@ -2396,9 +2409,16 @@ var QMH_ASSETS = {"assets/db/v2/Madina-1441H.json": "{\"version\":2,\"layout\":\
   var suraNum = parseInt((new URLSearchParams(location.search)).get('sura')||'',10);
   var lo = 1, hi = TOTAL;
   if (suraNum >= 1 && suraNum <= 114){ lo = SURA_RANGE[suraNum-1][0]; hi = SURA_RANGE[suraNum-1][1]; }
+  function suraOfPage(p){
+    var s = 1;
+    for (var i=0;i<SURA_START.length;i++){ if (SURA_START[i] <= p) s = i+1; else break; }
+    return s;
+  }
   function updateNum(){
-    if (hi > lo) numEl.textContent = 'صفحة ' + ar(cur - lo + 1) + ' من ' + ar(hi - lo + 1);
-    else numEl.textContent = 'صفحة ' + ar(cur - lo + 1) + ' من ' + ar(hi - lo + 1);
+    var txt = 'صفحة ' + ar(cur);
+    if (numEl) numEl.textContent = txt;
+    if (phNum) phNum.textContent = txt;
+    if (phName) phName.textContent = SURA_NAME[suraOfPage(cur)-1] || '';
     if (suraNum >= 1 && suraNum <= 114) document.title = 'سورة ' + SURA_NAME + ' — هدية من معاملات One';
   }
   var SURA_NAME = ["الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس"];
