@@ -491,9 +491,9 @@ var APP_SETTINGS = (function(){
       <input class="vseek" id="vSeek" type="range" min="0" max="1000" step="1" value="0" aria-label="شريط التقدم">
       <div class="vtime" dir="ltr"><span id="vCur">0:00</span><span class="vsep">/</span><span id="vDur">0:00</span></div>
       <div class="vctrls">
-        <button class="vskip" id="vFwd" dir="ltr" aria-label="تقديم ١٠ ثواني">+١٠<i>ث</i></button>
+        <button class="vskip" id="vFwd" aria-label="تقديم ١٠ ثواني"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4a8 8 0 1 1-7.3 4.7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 1.5 15.6 4 12 6.5z" fill="currentColor"/><text x="12" y="15.3" text-anchor="middle" font-size="8.4" font-weight="700" fill="currentColor" font-family="Rubik,sans-serif">10</text></svg></button>
         <button class="vbig" id="vToggle" aria-label="تشغيل أو إيقاف"><svg id="vIcon" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
-        <button class="vskip" id="vBack" dir="ltr" aria-label="تأخير ١٠ ثواني">-١٠<i>ث</i></button>
+        <button class="vskip" id="vBack" aria-label="تأخير ١٠ ثواني"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="transform:scaleX(-1)"><path d="M12 4a8 8 0 1 1-7.3 4.7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 1.5 15.6 4 12 6.5z" fill="currentColor"/><text x="12" y="15.3" text-anchor="middle" font-size="8.4" font-weight="700" fill="currentColor" font-family="Rubik,sans-serif" style="transform:scaleX(-1);transform-origin:12px 12px">10</text></svg></button>
       </div>
     </div>
     <button class="btn btn-primary vdl" id="vDl" title="Download Surah" aria-label="تنزيل السورة">
@@ -809,6 +809,11 @@ function skipBy(sec){
   audio.currentTime=Math.min(Math.max((audio.currentTime||0)+sec,0),audio.duration);
   paintTime();
 }
+$('player').addEventListener('click',function(e){
+  if(e.target.closest('#pToggle') || e.target.closest('#pClose') || e.target.closest('#pBar')) return;
+  const it=items().find(x=>x.id===playingId);
+  if(it) openSheet(it,false);
+});
 $('pToggle').onclick=togglePlay;
 $('vToggle').onclick=togglePlay;
 $('vBack').onclick=()=>skipBy(-10);
