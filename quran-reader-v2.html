@@ -266,11 +266,11 @@ quran-madina-html[actions=""] quran-madina-html-header svg {
   quran-madina-html .aya-num{ color:var(--num) !important; }
 
   footer{ position:relative; flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:8px;
-    text-align:center; padding:6px 0 calc(8px + env(safe-area-inset-bottom));
+    text-align:center; padding:6px 0 calc(16px + env(safe-area-inset-bottom));
     font-size:16px; font-weight:700; letter-spacing:.3px; line-height:1.15;
     font-family:'Baloo','Rubik',sans-serif; }
   /* theme toggle: on its own in the top corner, no strip and no rules around it */
-  #themeBtn{ position:fixed; top:4px; inset-inline-end:4px;
+  #themeBtn{ position:fixed; bottom:calc(12px + env(safe-area-inset-bottom)); inset-inline-start:8px;
     width:26px; height:26px; padding:0; z-index:20; display:flex; align-items:center; justify-content:center;
     border-radius:50%; border:1px solid var(--chip); background:var(--desk); color:var(--num);
     cursor:pointer; -webkit-tap-highlight-color:transparent; opacity:.9; }
@@ -2482,6 +2482,28 @@ var QMH_ASSETS = {"assets/db/v2/Madina-1441H.json": "{\"version\":2,\"layout\":\
   }
   new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
   fix();
+})();
+</script>
+
+<style>
+/* منع تحديد النص والنسخ (القراءة فقط) */
+#app, #app *{ -webkit-user-select:none; -moz-user-select:none; -ms-user-select:none; user-select:none;
+  -webkit-touch-callout:none; -webkit-user-drag:none; }
+#themeBtn{ -webkit-user-select:none; user-select:none; }
+</style>
+
+<script>
+/* منع النسخ والقص وقائمة الكليك اليمين والسحب والاختصارات */
+(function(){
+  function block(e){ e.preventDefault(); }
+  ['copy','cut','contextmenu','dragstart','selectstart'].forEach(function(ev){
+    document.addEventListener(ev, block, true);
+  });
+  document.addEventListener('keydown', function(e){
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    var k = (e.key || '').toLowerCase();
+    if (k === 'c' || k === 'a' || k === 'x'){ e.preventDefault(); e.stopPropagation(); }
+  }, true);
 })();
 </script>
 </body>
