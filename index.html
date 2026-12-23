@@ -91,7 +91,7 @@ main{max-width:1000px;margin:0 auto;padding:var(--s6) var(--s3) var(--s5)}
 .item:hover{transform:translateY(-1px);box-shadow:var(--shadow-md);border-color:#DDD7C7}
 .item{cursor:pointer}
 .imain{display:flex;align-items:center;gap:11px;flex:0 1 auto;min-width:0;max-width:74%;padding:0;text-align:start}
-.inum{width:38px;height:38px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:rgba(15,62,46,.055);border:1px solid var(--line);color:var(--green);font-family:'Baloo',sans-serif;font-weight:700;font-size:24px;line-height:1;padding-bottom:0}
+.inum{width:38px;height:38px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:rgba(15,62,46,.055);border:1px solid var(--line);color:var(--green);font-family:'Baloo',sans-serif;font-weight:700;font-size:24px;line-height:1;box-sizing:border-box;padding:5px 0 0}
 .iname{font-family:'Baloo',sans-serif;font-weight:600;font-size:15px;line-height:1.4;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .idots{flex:1 1 auto;min-width:14px;align-self:center;margin:6px 6px 0;border-bottom:2px dotted #E3DDCC;opacity:.85}
 @media(min-width:680px){.iname{font-size:17px}.item{padding:10px 15px}}
@@ -408,7 +408,7 @@ var APP_SETTINGS = (function(){
   <div class="searchwrap" id="searchwrap" hidden>
     <div class="search">
       <svg class="sic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.7-3.7"/></svg>
-      <input id="q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="دوّر بالاسم أو الرقم" aria-label="بحث في المحتوى">
+      <input id="q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ابحث بالاسم أو الرقم" aria-label="بحث في المحتوى">
       <button class="sclear" id="qClear" hidden aria-label="مسح البحث"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
   </div>
