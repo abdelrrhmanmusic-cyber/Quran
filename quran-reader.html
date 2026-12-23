@@ -67,7 +67,11 @@ quran-madina-html-line {
   white-space: nowrap;
   transform-origin: top right;
   margin-right: 5px;
+  color: #000;
 }
+/* Ayah numbers (ornate end-of-aya glyph + digits) keep the site green while the
+   mushaf text itself is black. */
+.aya-num{ color: #183E2A; }
 /* Inline (single-line) renders have no header and no copy button (removed - the per-aya click
    popup covers them too), so quote marks are their only visual cue that this is a quoted excerpt.
    Generated content, not real text, so it's invisible to textContent-based copy logic (which adds
@@ -164,17 +168,9 @@ quran-madina-html-line:has(.quran-madina-html-sura-start){
 quran-madina-html-line:has(.quran-madina-html-sura-start)::before{
   content: "";
   position: absolute;
-  inset: 0;
-  background-color: currentColor;
-  -webkit-mask-image: url(../assets/img/sura_border_sym4.svg);
-  mask-image: url(../assets/img/sura_border_sym4.svg);
-  -webkit-mask-size: 95% 100%;
-  mask-size: 95% 100%;
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  mask-mode: alpha;
+  top: -1px; right: 0; bottom: -5px; left: 0;
+  border-top: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
   pointer-events: none;
 }
 /* Same visible glyph height for both: the copy glyph fills about 3/4 of its 24-unit box, the
