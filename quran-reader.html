@@ -248,13 +248,6 @@ quran-madina-html[actions=""] quran-madina-html-header svg {
   #app{ display:flex; flex-direction:column; width:100%; max-width:100%; height:100%; height:100dvh; overflow:hidden;
     background:var(--desk); }
 
-  header{ flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:8px;
-    padding:calc(10px + env(safe-area-inset-top)) 16px 8px; }
-  header .mark{ width:22px; height:22px; border-radius:50%; border:1.6px solid var(--green);
-    display:flex; align-items:center; justify-content:center; font-size:11px; line-height:1; }
-  header .name{ font-size:15px; font-weight:700; }
-  header .name small{ display:block; font-size:10.5px; font-weight:400; opacity:.7; }
-
   main{ flex:1 1 auto; min-height:0; width:100%; max-width:100%; position:relative;
     overflow:hidden; touch-action:pan-y; }
 
@@ -284,11 +277,6 @@ quran-madina-html[actions=""] quran-madina-html-header svg {
 <body>
 
 <div id="app">
-  <header>
-    <span class="mark">۞</span>
-    <span class="name">هدية من معاملات One<small>المصحف الشريف</small></span>
-  </header>
-
   <main id="main">
     <div class="slot" id="slotA"><div class="zbox"><quran-madina-html id="pageA" page="0"></quran-madina-html></div></div>
     <div class="slot" id="slotB"><div class="zbox"><quran-madina-html id="pageB" page="1"></quran-madina-html></div></div>
