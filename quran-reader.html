@@ -2436,7 +2436,13 @@ var QMH_ASSETS = {"assets/db/v2/Madina-1441H.json": "{\"version\":2,\"layout\":\
     if (meta) meta.setAttribute('content', dark ? '#12160F' : '#F6F2E6');
   }
   paint();
-  btn.addEventListener('click', function(){
+  /* the reader flips pages on any document-wide click (tap zones), so keep the
+     toggle's own clicks from reaching it */
+  ['pointerdown','touchstart','click'].forEach(function(ev){
+    btn.addEventListener(ev, function(e){ e.stopPropagation(); }, {passive:true});
+  });
+  btn.addEventListener('click', function(e){
+    e.stopPropagation();
     var dark = root.getAttribute('data-theme') === 'dark';
     if (dark) root.removeAttribute('data-theme'); else root.setAttribute('data-theme','dark');
     try { localStorage.setItem('qr-theme', dark ? 'light' : 'dark'); } catch(e) {}
