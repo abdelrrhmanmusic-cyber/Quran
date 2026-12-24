@@ -299,6 +299,14 @@ footer .fbar{margin-top:var(--s5);padding-top:var(--s3);border-top:1px solid rgb
 .dreset:active{transform:scale(.94)}
 @keyframes dbump{0%{transform:scale(1)}45%{transform:scale(1.1)}100%{transform:scale(1)}}
 
+
+/* ---- reader overlay (keeps audio alive) ---- */
+#rdr{position:fixed;inset:0;z-index:65;background:var(--cream);display:flex;flex-direction:column}
+#rdr[hidden]{display:none}
+#rdr iframe{flex:1;width:100%;border:0;display:block;background:var(--cream)}
+#rdrBack{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.94);color:var(--green);display:grid;place-items:center;box-shadow:0 2px 10px rgba(15,62,46,.14)}
+#rdrBack svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#rdrBack:active{transform:scale(.95)}
 </style>
 </head>
 <body>
@@ -502,6 +510,10 @@ var APP_SETTINGS = (function(){
   </div>
 </div>
 
+<div id="rdr" hidden>
+  <button id="rdrBack" aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <iframe id="rdrFrame" title="المصحف" allow="autoplay"></iframe>
+</div>
 <div class="player" id="player" hidden>
   <button class="pbtn" id="pToggle" aria-label="تشغيل/إيقاف"><svg id="pIcon" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
   <div class="pinfo">
@@ -828,6 +840,71 @@ audio.addEventListener('canplaythrough',()=>{ loadTries=0; paintLoading(false); 
 audio.addEventListener('playing',()=>{ loadTries=0; paintLoading(false); });
 audio.addEventListener('error',()=>{ if(playingId && !$('sheet').hidden) retryPlay(); });
 audio.addEventListener('loadedmetadata',paintTime);
+
+/* ---------- reader overlay: keeps the audio playing across navigation ---------- */
+let readerOpen=false;
+function syncReaderInset(){
+  const el=$('rdr'); if(!el||el.hidden) return;
+  const p=$('player');
+  el.style.paddingBottom = p.hidden ? '0px' : (p.getBoundingClientRect().height + 24) + 'px';
+}
+function openReader(sura){
+  const f=$('rdrFrame');
+  const src='quran-reader.html'+(sura?('?sura='+encodeURIComponent(sura)):'');
+  if(f.getAttribute('src')!==src) f.setAttribute('src',src);
+  $('rdr').hidden=false; readerOpen=true;
+  syncReaderInset();
+  try{ if(!(history.state&&history.state.rdr)) history.pushState({rdr:1},'','#quran-reader'); }catch(e){}
+}
+function closeReader(fromPop){
+  const el=$('rdr'); if(!el||el.hidden) return;
+  el.hidden=true; readerOpen=false;
+  const f=$('rdrFrame'); f.setAttribute('src','about:blank');
+  if(!fromPop){ try{ history.back(); }catch(e){} }
+}
+$('rdrBack').onclick=()=>closeReader(false);
+window.addEventListener('popstate',()=>{ if(readerOpen) closeReader(true); });
+document.addEventListener('click',function(e){
+  const a=e.target.closest('a[href^="quran-reader.html"]');
+  if(!a) return;
+  e.preventDefault(); e.stopPropagation();
+  const m=/sura=(\d+)/.exec(a.getAttribute('href')||'');
+  try{ closeSheet(); }catch(err){}
+  openReader(m?m[1]:'');
+},true);
+if($('player')) new MutationObserver(syncReaderInset).observe($('player'),{attributes:true,attributeFilter:['hidden']});
+(function(){
+  try{
+    const q=new URLSearchParams(location.search).get('sura');
+    if(q) openReader(q);
+  }catch(e){}
+})();
+/* ---------- keep playback position across a real reload ---------- */
+const MP_KEY='moamalat_mp_state';
+function saveMp(){
+  try{
+    if(!playingId){ sessionStorage.removeItem(MP_KEY); return; }
+    sessionStorage.setItem(MP_KEY,JSON.stringify({id:playingId,t:audio.currentTime||0,playing:!audio.paused,ts:Date.now()}));
+  }catch(e){}
+}
+setInterval(saveMp,2000);
+window.addEventListener('pagehide',saveMp);
+(function(){
+  try{
+    const st=JSON.parse(sessionStorage.getItem(MP_KEY)||'null');
+    if(!st||!st.id||Date.now()-(st.ts||0)>6*3600*1000) return;
+    const it=items().find(x=>x.id===st.id); if(!it||!audioSrc(it)) return;
+    playingId=st.id; $('pName').textContent=it.name;
+    audio.src=audioSrc(it); audio.load();
+    audio.addEventListener('loadedmetadata',function(){
+      try{ audio.currentTime=st.t||0; }catch(e){}
+      paintTime();
+      if(st.playing){ setIcon(true); tryPlay(); }
+      $('player').hidden=false; syncReaderInset();
+    },{once:true});
+  }catch(e){}
+})();
+
 audio.addEventListener('durationchange',paintTime);
 audio.addEventListener('timeupdate',()=>{ if(!seeking) paintTime(); });
 audio.addEventListener('ended',()=>{ setIcon(false); });
