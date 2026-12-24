@@ -697,14 +697,21 @@ function lockScroll(){
   document.body.style.overflow=$('sheet').hidden?'':'hidden';
 }
 const __pre={};
+function nextPlayable(it){
+  try{
+    const list=items().filter(x=>audioSrc(x));
+    const i=list.findIndex(x=>x.id===(it&&it.id));
+    return i>=0 ? (list[i+1]||null) : null;
+  }catch(e){ return null; }
+}
 function prefetchNext(it){
   try{
-    const list=items(), i=list.findIndex(x=>x.id===it.id), nx=list[i+1];
+    const nx=nextPlayable(it);
     if(!nx) return;
     const s=audioSrc(nx);
     if(!s || s.indexOf('data:')===0 || __pre[s]) return;
     __pre[s]=1;
-    const a=new Audio(); a.preload='metadata'; a.src=s;   // warm the host + read duration only
+    const a=new Audio(); a.preload='auto'; a.src=s; a.load();   // buffer the next surah before this one ends
   }catch(e){}
 }
 function openSheet(it,autoplay){
@@ -759,6 +766,8 @@ function loadFor(it,autoplay){
   }
   paintTime();
   $('player').hidden=!$('sheet').hidden;
+  if(readerOpen) readerGoSura(suraOf(it));
+  updateMediaSession(it);
   if(autoplay){ setIcon(true); loadTries=0; tryPlay(); }
 }
 function playItem(it){ if(!audioSrc(it)) return; openSheet(it,true); }
@@ -840,6 +849,47 @@ audio.addEventListener('canplaythrough',()=>{ loadTries=0; paintLoading(false); 
 audio.addEventListener('playing',()=>{ loadTries=0; paintLoading(false); });
 audio.addEventListener('error',()=>{ if(playingId && !$('sheet').hidden) retryPlay(); });
 audio.addEventListener('loadedmetadata',paintTime);
+
+/* ---------- continuous playback: next surah starts by itself ---------- */
+function readerGoSura(n){
+  if(!n||!readerOpen) return;
+  const f=$('rdrFrame'); if(!f) return;
+  const want='quran-reader.html?sura='+n;
+  if(f.getAttribute('src')!==want) f.setAttribute('src',want);
+}
+function updateMediaSession(it){
+  try{
+    if(!('mediaSession' in navigator)||!it) return;
+    navigator.mediaSession.metadata=new MediaMetadata({title:it.name,artist:'معاملات One',album:'القرآن الكريم'});
+    const set=(a,f)=>{ try{ navigator.mediaSession.setActionHandler(a,f); }catch(e){} };
+    set('play',()=>{ setIcon(true); loadTries=0; tryPlay(); });
+    set('pause',()=>{ audio.pause(); setIcon(false); });
+    set('nexttrack',()=>autoAdvance());
+    set('seekbackward',()=>skipBy(-10));
+    set('seekforward',()=>skipBy(10));
+    if('setPositionState' in navigator.mediaSession && isFinite(audio.duration) && audio.duration>0){
+      try{ navigator.mediaSession.setPositionState({duration:audio.duration,position:Math.min(audio.currentTime||0,audio.duration),playbackRate:1}); }catch(e){}
+    }
+  }catch(e){}
+}
+function autoAdvance(){
+  const nx=nextPlayable({id:playingId});
+  if(!nx){ setIcon(false); paintLoading(false); return; }
+  if(!$('sheet').hidden){ openSheet(nx,true); return; }
+  playingId=nx.id;
+  audio.src=audioSrc(nx);
+  $('pName').textContent=nx.name;
+  audio.load();
+  setIcon(true); loadTries=0; tryPlay();
+  $('player').hidden=false;
+  openId=nx.id; paintOpen();
+  prefetchNext(nx);
+  updateMediaSession(nx);
+  readerGoSura(suraOf(nx));
+}
+audio.addEventListener('ended',autoAdvance);
+audio.addEventListener('loadedmetadata',()=>updateMediaSession(items().find(x=>x.id===playingId)));
+
 
 /* ---------- reader overlay: keeps the audio playing across navigation ---------- */
 let readerOpen=false;
