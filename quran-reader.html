@@ -2563,6 +2563,12 @@ var QMH_ASSETS = {"assets/db/v2/Madina-1441H/juz-01.json": "{\"j\":0,\"d\":[[0,0
 #rm .rm-count{ font-size:12px; color:#8B9A92; font-variant-numeric:tabular-nums; }
 @media(max-width:380px){ #rm .rm-ctrl{ gap:12px; } #rm .rm-skip{ width:46px; } }
 
+/* ---- مشغّل GlobalQuran جوه وضع القراءة (إضافة) ---- */
+#rm .rm-body{ display:block; padding:0; overflow:hidden; align-items:stretch; justify-content:flex-start; }
+#rm .gqwrap{ display:block; width:100%; height:100%; background:#fff; }
+#rm .gqwrap .globalquran-book{ display:block; width:100%; }
+#rm .gqwrap .globalquran-book iframe{ display:block; width:100%; max-width:100%; border:0; }
+
 </style>
 <button id="readBtn" type="button" aria-label="وضع القراءة المتزامن" title="وضع القراءة">
   <svg viewBox="0 0 24 24"><path d="M12 6.5S9.5 4.5 4.5 4.5v13C9.5 17.5 12 19.5 12 19.5s2.5-2 7.5-2v-13c-5 0-7.5 2-7.5 2z"/><path d="M12 6.5v13"/></svg>
@@ -2582,31 +2588,37 @@ var QMH_ASSETS = {"assets/db/v2/Madina-1441H/juz-01.json": "{\"j\":0,\"d\":[[0,0
   </div>
 
   <div class="rm-body" id="rmBody">
-    <p class="rm-basmala" id="rmBasmala" hidden>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
-    <p class="rm-ayah" id="rmAyah"></p>
-    <div class="rm-state" id="rmState"></div>
-  </div>
-
-  <div class="rm-bar"><i id="rmBar"></i></div>
-
-  <div class="rm-ctrl">
-    <button class="rm-skip" id="rmPrevAyah" type="button" aria-label="الآية السابقة">
-      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7z"/></svg>
-    </button>
-    <button class="rm-play" id="rmPlay" type="button" aria-label="تشغيل">
-      <svg id="rmPlayIcon" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>
-    </button>
-    <button class="rm-skip" id="rmNextAyah" type="button" aria-label="الآية التالية">
-      <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7z"/></svg>
-    </button>
-  </div>
-
-  <div class="rm-foot">
-    <button class="rm-navs" id="rmPrevSura" type="button">السورة السابقة</button>
-    <span class="rm-count" id="rmCount">—</span>
-    <button class="rm-navs" id="rmNextSura" type="button">السورة التالية</button>
+    <div class="gqwrap">
+      <div class="globalquran-book" id="gqBook" data-surah="1" data-height="600"
+           data-theme="day" data-lang="ar" data-translation="none" data-player="1"></div>
+    </div>
   </div>
 </div>
+
+<script>
+/* افتح على نفس السورة اللي اتختارت من القائمة + ضبط ارتفاع الإطار */
+(function(){
+  var m = /[?&]sura=(\d+)/.exec(location.search);
+  var sura = m ? Math.max(1, Math.min(114, parseInt(m[1], 10))) : 1;
+  var el = document.getElementById('gqBook');
+  if(el) el.setAttribute('data-surah', String(sura));
+  window.__gqSura = sura;
+  function fit(){
+    var e = document.getElementById('gqBook'); if(!e) return;
+    var top = document.querySelector('#rm .rm-top');
+    var th = top ? top.getBoundingClientRect().height : 56;
+    var h = Math.max(320, Math.round(window.innerHeight - th));
+    e.setAttribute('data-height', String(h));
+    var f = e.globalquran && e.globalquran.iframe;
+    if(f){ f.style.height = h + 'px'; f.loading = 'eager'; }
+  }
+  window.__gqFit = fit;
+  fit();
+  window.addEventListener('resize', function(){ setTimeout(fit, 150); });
+  window.addEventListener('orientationchange', function(){ setTimeout(fit, 300); });
+})();
+</script>
+<script src="https://globalquran.com/embed.js" async></script>
 
 <script>
 /* بيانات نص المصحف لوضع القراءة */
@@ -2614,186 +2626,36 @@ var QURAN_TXT={"1": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلر
 var SURA_NAMES=["ٱلْفَاتِحَةِ", "البَقَرَةِ", "آلِ عِمۡرَانَ", "النِّسَاءِ", "المَائـِدَةِ", "الأَنۡعَامِ", "الأَعۡرَافِ", "الأَنفَالِ", "التَّوۡبَةِ", "يُونُسَ", "هُودٍ", "يُوسُفَ", "الرَّعۡدِ", "إِبۡرَاهِيمَ", "الحِجۡرِ", "النَّحۡلِ", "الإِسۡرَاءِ", "الكَهۡفِ", "مَرۡيَمَ", "طه", "الأَنبِيَاءِ", "الحَجِّ", "المُؤۡمِنُونَ", "النُّورِ", "الفُرۡقَانِ", "الشُّعَرَاءِ", "النَّمۡلِ", "القَصَصِ", "العَنكَبُوتِ", "الرُّومِ", "لُقۡمَانَ", "السَّجۡدَةِ", "الأَحۡزَابِ", "سَبَإٍ", "فَاطِرٍ", "يسٓ", "الصَّافَّاتِ", "صٓ", "الزُّمَرِ", "غَافِرٍ", "فُصِّلَتۡ", "الشُّورَىٰ", "الزُّخۡرُفِ", "الدُّخَانِ", "الجَاثِيَةِ", "الأَحۡقَافِ", "مُحَمَّدٍ", "الفَتۡحِ", "الحُجُرَاتِ", "قٓ", "الذَّارِيَاتِ", "الطُّورِ", "النَّجۡمِ", "القَمَرِ", "الرَّحۡمَٰن", "الوَاقِعَةِ", "الحَدِيدِ", "المُجَادلَةِ", "الحَشۡرِ", "المُمۡتَحنَةِ", "الصَّفِّ", "الجُمُعَةِ", "المُنَافِقُونَ", "التَّغَابُنِ", "الطَّلَاقِ", "التَّحۡرِيمِ", "المُلۡكِ", "القَلَمِ", "الحَاقَّةِ", "المَعَارِجِ", "نُوحٍ", "الجِنِّ", "المُزَّمِّلِ", "المُدَّثِّرِ", "القِيَامَةِ", "الإِنسَانِ", "المُرۡسَلَاتِ", "النَّبَإِ", "النَّازِعَاتِ", "عَبَسَ", "التَّكۡوِيرِ", "الانفِطَارِ", "المُطَفِّفِينَ", "الانشِقَاقِ", "البُرُوجِ", "الطَّارِقِ", "الأَعۡلَىٰ", "الغَاشِيَةِ", "الفَجۡرِ", "البَلَدِ", "الشَّمۡسِ", "اللَّيۡلِ", "الضُّحَىٰ", "الشَّرۡحِ", "التِّينِ", "العَلَقِ", "القَدۡرِ", "البَيِّنَةِ", "الزَّلۡزَلَةِ", "العَادِيَاتِ", "القَارِعَةِ", "التَّكَاثُرِ", "العَصۡرِ", "الهُمَزَةِ", "الفِيلِ", "قُرَيۡشٍ", "المَاعُونِ", "الكَوۡثَرِ", "الكَافِرُونَ", "النَّصۡرِ", "المَسَدِ", "الإِخۡلَاصِ", "الفَلَقِ", "النَّاسِ"];
 </script>
 <script>
-/* ===== وضع القراءة المتزامن — المنطق ===== */
+/* ===== وضع القراءة — المشغّل هو GlobalQuran embed ===== */
 (function(){
   'use strict';
-  var RECITER = 'Husary_128kbps';                       // ← القارئ (ملفات آية آية من everyayah)
-  var BASE = 'https://everyayah.com/data/' + RECITER + '/';
-  var SEP = '\u241f';
-
   var $ = function(id){ return document.getElementById(id); };
-  var box, ayahEl, basEl, bodyEl, suraEl, metaEl, stateEl, barEl, playBtn, playIcon,
-      prevA, nextA, prevS, nextS, countEl;
+  var box, suraEl, metaEl, gqEl, pendingSura = 0, ready = false;
 
-  var audio = new Audio();          // مش متضاف للصفحة: مفيش كنترولز ولا زر تحميل
-  audio.preload = 'auto';
-
-  var st = { sura: 1, ayah: 1, playing: false, dur: 0, token: 0, retried: false };
-  var media = {};                   /* key -> {url, blob} */
-
-  function pad3(n){ return ('000' + n).slice(-3); }
-  function urlOf(s, a){ return BASE + pad3(s) + pad3(a) + '.mp3'; }
   function arNum(n){ return String(n).replace(/\d/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
-  function listOf(s){ return String((window.QURAN_TXT && QURAN_TXT[s]) || '').split(SEP); }
   function nameOf(s){
     var n = (window.SURA_NAMES && SURA_NAMES[s-1]) || '';
     return n.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').trim();
   }
-  var BASMALA = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
-  function bare(t){
-    return String(t)
-      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
-      .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')
-      .replace(/\s+/g, ' ').trim();
+
+  function fit(){
+    if(!gqEl) return;
+    var top = box ? box.querySelector('.rm-top') : null;
+    var th = top ? top.getBoundingClientRect().height : 56;
+    var h = Math.max(320, Math.round(window.innerHeight - th));
+    gqEl.setAttribute('data-height', String(h));
+    var f = gqEl.globalquran && gqEl.globalquran.iframe;
+    if(f) f.style.height = h + 'px';
   }
-  function wordsOf(text){ return String(text).split(/\s+/).filter(function(w){ return w.length; }); }
 
-  /* ---------- نص الآية (من غير أي تلوين) ---------- */
-  function buildAyah(){
-    var list = listOf(st.sura);
-    var text = list[st.ayah - 1] || '';
-    var bas = '', main = text;
-
-    var ws0 = wordsOf(text);
-    if(st.ayah === 1 && st.sura !== 1 && st.sura !== 9 && ws0.length > 4 && bare(ws0.slice(0, 4).join(' ')) === bare(BASMALA)){
-      bas = ws0.slice(0, 4).join(' ');
-      main = ws0.slice(4).join(' ');
+  function goTo(s){
+    if(!gqEl || !s) return;
+    if(ready && gqEl.globalquran){
+      try{ gqEl.globalquran.goto(s, 1); }catch(e){}
+      pendingSura = 0;
+    } else {
+      pendingSura = s;
     }
-
-    if(bas){ basEl.hidden = false; basEl.textContent = bas; }
-    else { basEl.hidden = true; basEl.textContent = ''; }
-
-    ayahEl.textContent = main;
-    var num = document.createElement('span');
-    num.className = 'rm-num';
-    num.textContent = arNum(st.ayah);
-    ayahEl.appendChild(document.createTextNode(' '));
-    ayahEl.appendChild(num);
-  }
-
-  function paintMeta(){
-    suraEl.textContent = 'سورة ' + nameOf(st.sura);
-    var n = listOf(st.sura).length;
-    metaEl.textContent = 'آية ' + arNum(st.ayah) + ' من ' + arNum(n);
-    countEl.textContent = arNum(st.sura) + ' / ' + arNum(114);
-    prevS.disabled = st.sura <= 1;
-    nextS.disabled = st.sura >= 114;
-    prevA.disabled = st.ayah <= 1;
-    if(st.ayah >= n && !st.playing) stateEl.textContent = 'آخر آية في السورة';
-    else if(!st.playing) stateEl.textContent = '';
-  }
-
-  function paintPlay(){
-    playIcon.innerHTML = st.playing
-      ? '<rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/>'
-      : '<path d="M8 5l11 7-11 7z"/>';
-    playBtn.setAttribute('aria-label', st.playing ? 'إيقاف' : 'تشغيل');
-    playBtn.classList.remove('loading');
-  }
-
-  function setLoading(on){ playBtn.classList.toggle('loading', !!on); }
-  function setBar(p){ if(barEl) barEl.style.width = Math.max(0, Math.min(1, p)) * 100 + '%'; }
-
-  /* ---------- الصوت ---------- */
-  function getMedia(s, a){
-    var k = pad3(s) + pad3(a);
-    if(media[k]) return Promise.resolve(media[k]);
-    return fetch(urlOf(s, a), { mode: 'cors' }).then(function(r){
-      if(!r.ok) throw new Error('http ' + r.status);
-      return r.blob();
-    }).then(function(b){
-      var u = URL.createObjectURL(b);
-      media[k] = { url: u, blob: b };
-      var keys = Object.keys(media);
-      if(keys.length > 8){
-        var old = keys[0];
-        try{ URL.revokeObjectURL(media[old].url); }catch(e){}
-        delete media[old];
-      }
-      return media[k];
-    }).catch(function(){
-      return { url: urlOf(s, a), blob: null };
-    });
-  }
-
-  function prefetch(s, a){
-    if(a < 1 || a > listOf(s).length) return;
-    if(!media[pad3(s) + pad3(a)]) getMedia(s, a);
-  }
-
-  function play(s, a, autoplay){
-    st.sura = s; st.ayah = a; st.retried = false;
-    var my = ++st.token;
-    buildAyah(); paintMeta(); setBar(0);
-    setLoading(true);
-    getMedia(s, a).then(function(m){
-      if(my !== st.token) return;
-      audio.src = m.url;
-      try{ audio.currentTime = 0; }catch(e){}
-      if(autoplay === false){ st.playing = false; paintPlay(); setLoading(false); return; }
-      audio.play().then(function(){
-        st.playing = true; paintPlay();
-      }).catch(function(){
-        setLoading(true);
-        if(!st.retried){
-          st.retried = true;
-          setTimeout(function(){
-            if(my !== st.token) return;
-            audio.src = urlOf(s, a);
-            audio.play().then(function(){ st.playing = true; paintPlay(); }).catch(function(){ setLoading(true); });
-          }, 1200);
-        }
-      });
-      prefetch(s, a + 1);
-    });
-  }
-
-  audio.addEventListener('loadedmetadata', function(){
-    st.dur = isFinite(audio.duration) ? audio.duration : 0;
-    setLoading(false);
-  });
-  audio.addEventListener('canplay', function(){ setLoading(false); });
-  audio.addEventListener('playing', function(){ st.playing = true; paintPlay(); stateEl.textContent = ''; });
-  audio.addEventListener('pause', function(){ st.playing = false; paintPlay(); paintMeta(); });
-  audio.addEventListener('timeupdate', function(){
-    if(!st.dur){ st.dur = isFinite(audio.duration) ? audio.duration : 0; }
-    if(st.dur) setBar((audio.currentTime || 0) / st.dur);
-  });
-  audio.addEventListener('ended', function(){
-    var n = listOf(st.sura).length;
-    if(st.ayah < n){ play(st.sura, st.ayah + 1, true); }
-    else {
-      st.playing = false; paintPlay(); setBar(1);
-      stateEl.textContent = 'خلصت السورة — ' + (st.sura < 114 ? 'تقدر تكمل للسورة اللي بعدها' : '');
-    }
-  });
-  audio.addEventListener('error', function(){
-    setLoading(true);
-    if(!st.retried){
-      st.retried = true;
-      setTimeout(function(){ play(st.sura, st.ayah, true); }, 1400);
-    }
-  });
-
-  /* ---------- الواجهة ---------- */
-  function toggle(){
-    if(st.playing){ audio.pause(); }
-    else if(audio.src && audio.duration && !audio.ended){ audio.play().then(function(){ st.playing = true; paintPlay(); }); }
-    else { play(st.sura, st.ayah, true); }
-  }
-
-  function step(d){
-    var n = listOf(st.sura).length;
-    var a = st.ayah + d;
-    if(a < 1){ if(st.sura > 1) play(st.sura - 1, listOf(st.sura - 1).length, true); return; }
-    if(a > n){ if(st.sura < 114) play(st.sura + 1, 1, true); return; }
-    play(st.sura, a, true);
-  }
-
-  function gotoSura(d){
-    var s = st.sura + d;
-    if(s < 1 || s > 114) return;
-    play(s, 1, true);
   }
 
   function notifyParent(on){
@@ -2801,45 +2663,52 @@ var SURA_NAMES=["ٱلْفَاتِحَةِ", "البَقَرَةِ", "آلِ ع
   }
 
   function open(startSura){
+    var s = Math.max(1, Math.min(114, parseInt(startSura, 10) || 1));
     box.hidden = false;
     notifyParent(true);
     document.documentElement.style.overflow = 'hidden';
-    play(startSura || 1, 1, true);
+    fit();
+    if(suraEl) suraEl.textContent = 'سورة ' + nameOf(s);
+    if(metaEl) metaEl.textContent = '';
+    goTo(s);
   }
 
   function close(){
-    audio.pause();
-    try{ audio.removeAttribute('src'); audio.load(); }catch(e){}
     box.hidden = true;
     document.documentElement.style.overflow = '';
     notifyParent(false);
+    try{ if(ready && gqEl.globalquran) gqEl.globalquran.pause(); }catch(e){}
   }
 
   function init(){
     box = $('rm'); if(!box) return;
-    ayahEl = $('rmAyah'); basEl = $('rmBasmala'); bodyEl = $('rmBody'); suraEl = $('rmSuraName'); metaEl = $('rmMeta');
-    stateEl = $('rmState'); barEl = $('rmBar'); playBtn = $('rmPlay'); playIcon = $('rmPlayIcon');
-    prevA = $('rmPrevAyah'); nextA = $('rmNextAyah'); prevS = $('rmPrevSura'); nextS = $('rmNextSura'); countEl = $('rmCount');
+    suraEl = $('rmSuraName'); metaEl = $('rmMeta'); gqEl = $('gqBook');
+
+    if(gqEl){
+      gqEl.addEventListener('globalquran:ready', function(){
+        ready = true;
+        fit();
+        if(pendingSura){ try{ gqEl.globalquran.goto(pendingSura, 1); }catch(e){} pendingSura = 0; }
+      });
+      gqEl.addEventListener('globalquran:ayah', function(e){
+        var d = e.detail || {};
+        if(suraEl && d.surah) suraEl.textContent = 'سورة ' + nameOf(d.surah);
+        if(metaEl && d.ayah) metaEl.textContent = 'آية ' + arNum(d.ayah);
+      });
+    }
 
     var btn = $('readBtn');
     if(btn) btn.addEventListener('click', function(){
       var m = /[?&]sura=(\d+)/.exec(location.search);
-      open(m ? Math.max(1, Math.min(114, parseInt(m[1], 10))) : 1);
+      open(m ? parseInt(m[1], 10) : (window.__gqSura || 1));
     });
 
-    $('rmClose').addEventListener('click', close);
-    playBtn.addEventListener('click', toggle);
-    prevA.addEventListener('click', function(){ step(-1); });
-    nextA.addEventListener('click', function(){ step(1); });
-    prevS.addEventListener('click', function(){ gotoSura(-1); });
-    nextS.addEventListener('click', function(){ gotoSura(1); });
+    var closeBtn = $('rmClose');
+    if(closeBtn) closeBtn.addEventListener('click', close);
 
     document.addEventListener('keydown', function(e){
       if(box.hidden) return;
-      if(e.key === ' '){ e.preventDefault(); toggle(); }
-      else if(e.key === 'ArrowRight'){ e.preventDefault(); step(-1); }
-      else if(e.key === 'ArrowLeft'){ e.preventDefault(); step(1); }
-      else if(e.key === 'Escape'){ close(); }
+      if(e.key === 'Escape') close();
     }, true);
 
     ['contextmenu','dragstart','selectstart'].forEach(function(ev){
@@ -2847,14 +2716,11 @@ var SURA_NAMES=["ٱلْفَاتِحَةِ", "البَقَرَةِ", "آلِ ع
     });
 
     window.__rmOpen = open;
-    window.__rmAudio = audio;
-    window.__rmState = st;
   }
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
-
 </script>
 </body>
 </html>
