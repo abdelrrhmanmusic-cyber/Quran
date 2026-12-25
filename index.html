@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0F3E2E">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="معاملات One">
 <link rel="preconnect" href="https://files.catbox.moe" crossorigin>
 <title>إهداء إلى من نحب ونقدر — معاملات One</title>
 <style>
@@ -536,6 +542,7 @@ const FB_CFG=APP_SETTINGS.firebase;
 const cfgOk=!!(FB_CFG&&String(FB_CFG.apiKey||'').trim()&&String(FB_CFG.projectId||'').trim()&&String(FB_CFG.appId||'').trim());
 
 let memory=null;
+const CACHE_KEY='mo_quran_cache_v1';   // آخر نسخة من المحتوى عشان تشتغل أوفلاين
 
 function localLoad(){
   try{
@@ -571,13 +578,20 @@ async function cloudLoad(){
       settings:(d.settings&&typeof d.settings==='object')?d.settings:SEED.settings,
       items:d.items
     };
+    try{ localStorage.setItem(CACHE_KEY, JSON.stringify(data)); }catch(e){}
     paintHero(); render();
   },err=>{ console.warn('[firestore]',err&&err.code); });
 }
 
 function startStorage(){
   if(!cfgOk){ data=localLoad(); return; }          // وضع معاينة: بيانات المتصفح
-  data=JSON.parse(JSON.stringify(SEED));           // لحد ما بيانات Firestore توصل
+  data=(function(){                                // آخر محتوى متخزن، وإلا البذرة
+    try{
+      const raw=localStorage.getItem(CACHE_KEY);
+      if(raw){ const c=JSON.parse(raw); if(c && Array.isArray(c.items) && c.items.length) return c; }
+    }catch(e){}
+    return JSON.parse(JSON.stringify(SEED));
+  })();
   cloudLoad().catch(err=>{
     console.warn('[firebase]',err);
     toast('مش قادر أحمّل المحتوى دلوقتي — بيعرض نسخة مؤقتة');
@@ -1251,6 +1265,14 @@ window.addEventListener('message', function(e){
   var b = document.getElementById('rdrBack');
   if(b) b.style.visibility = d.moamalatReadMode ? 'hidden' : '';
 });
+</script>
+<script>
+/* PWA: تثبيت الموقع على الشاشة الرئيسية + شغل أوفلاين */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function(){});
+  });
+}
 </script>
 </body>
 </html>
