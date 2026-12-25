@@ -2537,9 +2537,6 @@ var QMH_ASSETS = {"assets/db/v2/Madina-1441H/juz-01.json": "{\"j\":0,\"d\":[[0,0
 #rm .rm-basmala[hidden]{ display:none; }
 #rm .rm-ayah{ font-family:'Amiri Quran','QMH New Madina',serif; margin:0; text-align:center;
   font-size:clamp(29px,7.8vw,52px); line-height:2.02; color:#0B1F17; max-width:860px; }
-#rm .rm-ayah .w{ color:#93A69C; transition:color .16s linear; }
-#rm .rm-ayah .w.on{ color:#0B1F17; }
-#rm .rm-ayah .w.cur{ color:#0F3E2E; background:rgba(166,222,92,.34); border-radius:8px; box-shadow:0 0 0 2px rgba(166,222,92,.34); }
 #rm .rm-num{ display:inline-grid; place-items:center; min-width:1.5em; height:1.5em; margin:0 4px; padding:0 6px;
   border-radius:999px; border:1px solid #DCE5DE; background:#F6F8F5; color:#0F3E2E;
   font-family:'Baloo',sans-serif; font-size:.42em; vertical-align:middle; }
@@ -2623,8 +2620,6 @@ var SURA_NAMES=["ٱلْفَاتِحَةِ", "البَقَرَةِ", "آلِ ع
   var RECITER = 'Husary_128kbps';                       // ← القارئ (ملفات آية آية من everyayah)
   var BASE = 'https://everyayah.com/data/' + RECITER + '/';
   var SEP = '\u241f';
-  var LEAD = 0.18;                                       /* التلوين يسبق الصوت بشوية (ثانية) */
-  var WAQF = /[\u06D6-\u06DC\u06DE\u06E9\u061B\u06DB]/;
 
   var $ = function(id){ return document.getElementById(id); };
   var box, ayahEl, basEl, bodyEl, suraEl, metaEl, stateEl, barEl, playBtn, playIcon,
@@ -2633,14 +2628,8 @@ var SURA_NAMES=["ٱلْفَاتِحَةِ", "البَقَرَةِ", "آلِ ع
   var audio = new Audio();          // مش متضاف للصفحة: مفيش كنترولز ولا زر تحميل
   audio.preload = 'auto';
 
-  var st = {
-    sura: 1, ayah: 1, playing: false, dur: 0, sp: 0, ep: 0,
-    words: [], cum: [], total: 0, token: 0, retried: false, lastIdx: -2
-  };
-
-  var media = {};      /* key -> {url, blob} */
-  var spans = {};      /* key -> {start, end} من تحليل الصوت */
-  var AC = null;
+  var st = { sura: 1, ayah: 1, playing: false, dur: 0, token: 0, retried: false };
+  var media = {};                   /* key -> {url, blob} */
 
   function pad3(n){ return ('000' + n).slice(-3); }
   function urlOf(s, a){ return BASE + pad3(s) + pad3(a) + '.mp3'; }
@@ -2657,17 +2646,9 @@ var SURA_NAMES=["ٱلْفَاتِحَةِ", "البَقَرَةِ", "آلِ ع
       .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')
       .replace(/\s+/g, ' ').trim();
   }
-
-  /* ---------- بناء نص الآية ---------- */
   function wordsOf(text){ return String(text).split(/\s+/).filter(function(w){ return w.length; }); }
 
-  function weightOf(w){
-    var b = w.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '');
-    var n = Math.max(2, b.length);
-    if(WAQF.test(w)) n += 1.5;
-    return n;
-  }
-
+  /* ---------- نص الآية (من غير أي تلوين) ---------- */
   function buildAyah(){
     var list = listOf(st.sura);
     var text = list[st.ayah - 1] || '';
@@ -2679,49 +2660,15 @@ var SURA_NAMES=["ٱلْفَاتِحَةِ", "البَقَرَةِ", "آلِ ع
       main = ws0.slice(4).join(' ');
     }
 
-    st.words = []; st.cum = []; st.total = 0; st.lastIdx = -2;
-    basEl.textContent = '';
-    ayahEl.textContent = '';
+    if(bas){ basEl.hidden = false; basEl.textContent = bas; }
+    else { basEl.hidden = true; basEl.textContent = ''; }
 
-    function push(container, txt){
-      var ws = wordsOf(txt);
-      ws.forEach(function(w, i){
-        var sp = document.createElement('span');
-        sp.className = 'w';
-        sp.textContent = w;
-        container.appendChild(sp);
-        if(i < ws.length - 1) container.appendChild(document.createTextNode(' '));
-        st.total += weightOf(w);
-        st.words.push(sp);
-        st.cum.push(st.total);
-      });
-    }
-
-    if(bas){ basEl.hidden = false; push(basEl, bas); } else { basEl.hidden = true; }
-    push(ayahEl, main);
-
+    ayahEl.textContent = main;
     var num = document.createElement('span');
     num.className = 'rm-num';
     num.textContent = arNum(st.ayah);
     ayahEl.appendChild(document.createTextNode(' '));
     ayahEl.appendChild(num);
-
-    paintWords(-1);
-  }
-
-  function paintWords(idx){
-    for(var i = 0; i < st.words.length; i++){
-      var el = st.words[i];
-      if(i < idx){ el.className = 'w on'; }
-      else if(i === idx){ el.className = 'w cur'; }
-      else { el.className = 'w'; }
-    }
-    if(idx >= 0 && st.words[idx] && bodyEl){
-      var wr = st.words[idx].getBoundingClientRect(), br = bodyEl.getBoundingClientRect();
-      if(wr.top < br.top + 8 || wr.bottom > br.bottom - 8){
-        try{ st.words[idx].scrollIntoView({ block: 'center', behavior: 'smooth' }); }catch(e){}
-      }
-    }
   }
 
   function paintMeta(){
@@ -2745,43 +2692,7 @@ var SURA_NAMES=["ٱلْفَاتِحَةِ", "البَقَرَةِ", "آلِ ع
   }
 
   function setLoading(on){ playBtn.classList.toggle('loading', !!on); }
-
   function setBar(p){ if(barEl) barEl.style.width = Math.max(0, Math.min(1, p)) * 100 + '%'; }
-
-  /* ---------- تحليل الصوت: أول وآخر لحظة صوت (بعد ما نشيل السكوت) ---------- */
-  function analyze(blob, key){
-    if(!blob) return;
-    var ACtor = window.AudioContext || window.webkitAudioContext;
-    if(!ACtor) return;
-    blob.arrayBuffer().then(function(buf){
-      try{ AC = AC || new ACtor(); }catch(e){ return; }
-      try{
-        AC.decodeAudioData(buf, function(audioBuf){
-          try{
-            var ch = audioBuf.getChannelData(0), n = ch.length, sr = audioBuf.sampleRate;
-            var win = Math.max(1, Math.round(sr * 0.02)), thr = 0.02;
-            var start = 0, end = n, i, j, peak;
-            for(i = 0; i + win < n; i += win){
-              peak = 0;
-              for(j = 0; j < win; j++){ var v = Math.abs(ch[i+j]); if(v > peak) peak = v; }
-              if(peak > thr){ start = i; break; }
-            }
-            for(i = n - win; i > start; i -= win){
-              peak = 0;
-              for(j = 0; j < win; j++){ var v2 = Math.abs(ch[i+j]); if(v2 > peak) peak = v2; }
-              if(peak > thr){ end = i + win; break; }
-            }
-            var sp = start / sr, ep = Math.min(end / sr, audioBuf.duration);
-            if(ep - sp < 0.4){ sp = 0; ep = audioBuf.duration; }
-            spans[key] = { start: sp, end: ep };
-            if(media[key] && key === pad3(st.sura) + pad3(st.ayah)){
-              st.sp = sp; st.ep = ep;
-            }
-          }catch(e){}
-        }, function(){});
-      }catch(e){}
-    }).catch(function(){});
-  }
 
   /* ---------- الصوت ---------- */
   function getMedia(s, a){
@@ -2807,29 +2718,21 @@ var SURA_NAMES=["ٱلْفَاتِحَةِ", "البَقَرَةِ", "آلِ ع
 
   function prefetch(s, a){
     if(a < 1 || a > listOf(s).length) return;
-    var k = pad3(s) + pad3(a);
-    if(media[k]) return;
-    getMedia(s, a).then(function(m){
-      if(m.blob && !spans[k]) analyze(m.blob, k);
-    });
+    if(!media[pad3(s) + pad3(a)]) getMedia(s, a);
   }
 
   function play(s, a, autoplay){
     st.sura = s; st.ayah = a; st.retried = false;
     var my = ++st.token;
     buildAyah(); paintMeta(); setBar(0);
-    st.sp = 0; st.ep = 0;
     setLoading(true);
     getMedia(s, a).then(function(m){
       if(my !== st.token) return;
       audio.src = m.url;
       try{ audio.currentTime = 0; }catch(e){}
-      var k = pad3(s) + pad3(a);
-      if(spans[k]){ st.sp = spans[k].start; st.ep = spans[k].end; }
-      else if(m.blob) analyze(m.blob, k);
       if(autoplay === false){ st.playing = false; paintPlay(); setLoading(false); return; }
       audio.play().then(function(){
-        st.playing = true; paintPlay(); startTick();
+        st.playing = true; paintPlay();
       }).catch(function(){
         setLoading(true);
         if(!st.retried){
@@ -2837,7 +2740,7 @@ var SURA_NAMES=["ٱلْفَاتِحَةِ", "البَقَرَةِ", "آلِ ع
           setTimeout(function(){
             if(my !== st.token) return;
             audio.src = urlOf(s, a);
-            audio.play().then(function(){ st.playing = true; paintPlay(); startTick(); }).catch(function(){ setLoading(true); });
+            audio.play().then(function(){ st.playing = true; paintPlay(); }).catch(function(){ setLoading(true); });
           }, 1200);
         }
       });
@@ -2845,48 +2748,22 @@ var SURA_NAMES=["ٱلْفَاتِحَةِ", "البَقَرَةِ", "آلِ ع
     });
   }
 
-  /* ---------- التلوين ---------- */
-  var rafId = null;
-  function update(){
-    if(!st.playing) return;
-    if(!st.dur){ st.dur = isFinite(audio.duration) ? audio.duration : 0; }
-    if(!st.dur) return;
-    var now = audio.currentTime || 0;
-    var sp = st.sp || 0, ep = (st.ep && st.ep > sp) ? st.ep : st.dur;
-    var span = Math.max(0.3, ep - sp);
-    setBar((now - sp) / span);
-    var p = ((now + LEAD) - sp) / span;
-    if(p < 0) p = 0; if(p > 1) p = 1;
-    var target = p * st.total, idx = -1;
-    /* الكلمة "الحالية" هي اللي بتتنطق دلوقتي: أول كلمة لسه ما خلصتش */
-    for(var i = 0; i < st.cum.length; i++){ if(target < st.cum[i]){ idx = i; break; } }
-    if(idx === -1) idx = st.cum.length - 1;
-    if(idx !== st.lastIdx){ st.lastIdx = idx; paintWords(idx); }
-  }
-  function tick(){
-    rafId = null;
-    update();
-    if(st.playing) rafId = requestAnimationFrame(tick);
-  }
-  function startTick(){ if(rafId === null && st.playing) rafId = requestAnimationFrame(tick); }
-  function stopTick(){ if(rafId !== null){ cancelAnimationFrame(rafId); rafId = null; } }
-
   audio.addEventListener('loadedmetadata', function(){
     st.dur = isFinite(audio.duration) ? audio.duration : 0;
     setLoading(false);
   });
   audio.addEventListener('canplay', function(){ setLoading(false); });
-  audio.addEventListener('timeupdate', function(){ update(); });
-  audio.addEventListener('seeked', function(){ update(); });
-  audio.addEventListener('playing', function(){ st.playing = true; paintPlay(); stateEl.textContent = ''; startTick(); });
-  audio.addEventListener('pause', function(){ st.playing = false; stopTick(); paintPlay(); paintMeta(); });
+  audio.addEventListener('playing', function(){ st.playing = true; paintPlay(); stateEl.textContent = ''; });
+  audio.addEventListener('pause', function(){ st.playing = false; paintPlay(); paintMeta(); });
+  audio.addEventListener('timeupdate', function(){
+    if(!st.dur){ st.dur = isFinite(audio.duration) ? audio.duration : 0; }
+    if(st.dur) setBar((audio.currentTime || 0) / st.dur);
+  });
   audio.addEventListener('ended', function(){
-    stopTick();
     var n = listOf(st.sura).length;
     if(st.ayah < n){ play(st.sura, st.ayah + 1, true); }
     else {
       st.playing = false; paintPlay(); setBar(1);
-      paintWords(st.words.length - 1);
       stateEl.textContent = 'خلصت السورة — ' + (st.sura < 114 ? 'تقدر تكمل للسورة اللي بعدها' : '');
     }
   });
@@ -2901,7 +2778,7 @@ var SURA_NAMES=["ٱلْفَاتِحَةِ", "البَقَرَةِ", "آلِ ع
   /* ---------- الواجهة ---------- */
   function toggle(){
     if(st.playing){ audio.pause(); }
-    else if(audio.src && audio.duration && !audio.ended){ audio.play().then(function(){ st.playing = true; paintPlay(); startTick(); }); }
+    else if(audio.src && audio.duration && !audio.ended){ audio.play().then(function(){ st.playing = true; paintPlay(); }); }
     else { play(st.sura, st.ayah, true); }
   }
 
@@ -2972,7 +2849,6 @@ var SURA_NAMES=["ٱلْفَاتِحَةِ", "البَقَرَةِ", "آلِ ع
     window.__rmOpen = open;
     window.__rmAudio = audio;
     window.__rmState = st;
-    window.__rmSpans = spans;
   }
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
