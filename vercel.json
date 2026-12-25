@@ -1,5 +1,0 @@
-{
-  "rewrites": [
-    { "source": "/quran-reader.html", "destination": "/quran-reader-v3.html" }
-  ]
-}
