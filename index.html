@@ -650,6 +650,9 @@ function render(){
         ${audioSrc(it)
           ? `<button class="act play" data-play="${esc(it.id)}" data-name="${esc(it.name)}" aria-label="تشغيل ${esc(it.name)}" title="تشغيل">${ICON_PLAY}</button>`
           : `<button class="act off" disabled aria-label="مفيش تلاوة" title="مفيش تلاوة">${ICON_PLAY}</button>`}
+        ${it.dl===false
+          ? `<button class="act off" disabled aria-label="التنزيل مقفول" title="التنزيل مقفول">${ICON_DL}</button>`
+          : `<button class="act dl" data-dl="${esc(it.id)}" aria-label="تنزيل ${esc(it.name)}" title="تنزيل">${ICON_DL}</button>`}
       </div>`;
     ul.appendChild(li);
   });
@@ -1011,6 +1014,8 @@ function toast(msg){
 
 /* ---------- events ---------- */
 $('list').addEventListener('click',e=>{
+  const dl=e.target.closest('[data-dl]');
+  if(dl){ const it=items().find(x=>x.id===dl.dataset.dl); if(it) download(it); return; }
   if(e.target.closest('.act.off')) return;
   const li=e.target.closest('.item');
   if(!li) return;
