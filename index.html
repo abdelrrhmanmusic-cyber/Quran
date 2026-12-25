@@ -504,9 +504,6 @@ var APP_SETTINGS = (function(){
         <button class="vskip" id="vBack" aria-label="تأخير ١٠ ثواني"><span style="direction:ltr;unicode-bidi:isolate;font:800 20px Baloo,Rubik,sans-serif">١٠−</span></button>
       </div>
     </div>
-    <button class="btn btn-primary vdl" id="vDl" title="Download Surah" aria-label="تنزيل السورة">
-      <svg viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg> تنزيل السورة
-    </button>
   </div>
 </div>
 
@@ -639,9 +636,6 @@ function render(){
         ${audioSrc(it)
           ? `<button class="act play" data-play="${esc(it.id)}" data-name="${esc(it.name)}" aria-label="تشغيل ${esc(it.name)}" title="تشغيل">${ICON_PLAY}</button>`
           : `<button class="act off" disabled aria-label="مفيش تلاوة" title="مفيش تلاوة">${ICON_PLAY}</button>`}
-        ${it.dl===false
-          ? `<button class="act off" disabled aria-label="التنزيل مقفول" title="التنزيل مقفول">${ICON_DL}</button>`
-          : `<button class="act dl" data-dl="${esc(it.id)}" aria-label="تنزيل ${esc(it.name)}" title="تنزيل">${ICON_DL}</button>`}
       </div>`;
     ul.appendChild(li);
   });
@@ -735,7 +729,6 @@ function closeSheet(){
 }
 $('sClose').onclick=closeSheet;
 $('sheetBack').onclick=closeSheet;
-$('vDl').onclick=()=>sheetItem&&download(sheetItem);
 
 /* ---------- audio ---------- */
 const audio=$('audio'); let playingId=null, seeking=false, openId=null;
@@ -1004,8 +997,6 @@ function toast(msg){
 
 /* ---------- events ---------- */
 $('list').addEventListener('click',e=>{
-  const dl=e.target.closest('[data-dl]');
-  if(dl){ const it=items().find(x=>x.id===dl.dataset.dl); if(it) download(it); return; }
   if(e.target.closest('.act.off')) return;
   const li=e.target.closest('.item');
   if(!li) return;
@@ -1244,6 +1235,22 @@ if(!cfgOk){
   route();
 })();
 
+
+/* منع تحميل الصوت: مفيش كنترولز ولا قائمة كليك يمين ولا سحب */
+(function(){
+  function block(e){ e.preventDefault(); }
+  ['contextmenu','dragstart','selectstart'].forEach(function(ev){ document.addEventListener(ev, block, true); });
+  var a=document.getElementById('audio');
+  if(a){ a.setAttribute('controlsList','nodownload'); a.removeAttribute('controls'); a.addEventListener('contextmenu', block, true); }
+})();
+
+/* وضع القراءة جوه المصحف: نخفي زر الرجوع بتاع الإطار وهو شغال */
+window.addEventListener('message', function(e){
+  var d = e && e.data;
+  if(!d || typeof d !== 'object' || !('moamalatReadMode' in d)) return;
+  var b = document.getElementById('rdrBack');
+  if(b) b.style.visibility = d.moamalatReadMode ? 'hidden' : '';
+});
 </script>
 </body>
 </html>
