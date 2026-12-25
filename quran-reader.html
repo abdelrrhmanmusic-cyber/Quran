@@ -2589,7 +2589,6 @@ var QMH_ASSETS = {"assets/db/v2/Madina-1441H/juz-01.json": "{\"j\":0,\"d\":[[0,0
       <option value="husary">الحصري</option>
       <option value="minshawy">المنشاوي</option>
       <option value="basit">عبد الباسط</option>
-      <option value="sudais">السديس</option>
       <option value="shatri">الشاطري</option>
     </select>
   </div>
@@ -2639,11 +2638,9 @@ var SURA_NAMES=["ٱلْفَاتِحَةِ", "البَقَرَةِ", "آلِ ع
     { id:'husary',   label:'الحصري',     qp:208, folder:'Husary_128kbps' },
     { id:'minshawy', label:'المنشاوي',   qp:197, folder:'Minshawy_Murattal_128kbps' },
     { id:'basit',    label:'عبد الباسط', qp:131, folder:'Abdul_Basit_Murattal_192kbps' },
-    { id:'sudais',   label:'السديس',     qp:132, folder:'Abdurrahmaan_As-Sudais_192kbps' },
     { id:'shatri',   label:'الشاطري',    qp:112, folder:'Abu_Bakr_Ash-Shaatree_128kbps' }
   ];
-  var OLD = { 'Husary_128kbps':'husary', 'Minshawy_Murattal_128kbps':'minshawy', 'Abdul_Basit_Murattal_192kbps':'basit',
-              'Abdurrahmaan_As-Sudais_192kbps':'sudais', 'Abu_Bakr_Ash-Shaatree_128kbps':'shatri' };
+  var OLD = { 'Husary_128kbps':'husary', 'Minshawy_Murattal_128kbps':'minshawy', 'Abdul_Basit_Murattal_192kbps':'basit', 'Abu_Bakr_Ash-Shaatree_128kbps':'shatri' };
   var REC_KEY = 'moamalat_rm_reciter';
 
   function findRec(id){ for(var i=0;i<RECS.length;i++) if(RECS[i].id===id) return RECS[i]; return null; }
