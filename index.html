@@ -310,9 +310,12 @@ footer .fbar{margin-top:var(--s5);padding-top:var(--s3);border-top:1px solid rgb
 #rdr{position:fixed;inset:0;z-index:65;background:var(--cream);display:flex;flex-direction:column}
 #rdr[hidden]{display:none}
 #rdr iframe{flex:1;width:100%;border:0;display:block;background:var(--cream)}
-#rdrBack{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.94);color:var(--green);display:grid;place-items:center;box-shadow:0 2px 10px rgba(15,62,46,.14)}
-#rdrBack svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#rdrBack:active{transform:scale(.95)}
+#rdrLoad{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  background:var(--cream);color:var(--green);font-family:'Baloo','Rubik',sans-serif;font-size:13px}
+#rdrLoad[hidden]{display:none}
+#rdrLoad i{width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(15,62,46,.18);border-top-color:var(--green);
+  animation:rdrspin .8s linear infinite;display:block}
+@keyframes rdrspin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -514,7 +517,7 @@ var APP_SETTINGS = (function(){
 </div>
 
 <div id="rdr" hidden>
-  <button id="rdrBack" aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="rdrLoad"><i aria-hidden="true"></i><span>بيتحمّل المصحف…</span></div>
   <iframe id="rdrFrame" title="المصحف" allow="autoplay"></iframe>
 </div>
 <div class="player" id="player" hidden>
@@ -911,7 +914,10 @@ function syncReaderInset(){
 function openReader(sura){
   const f=$('rdrFrame');
   const src='quran-reader.html'+(sura?('?sura='+encodeURIComponent(sura)):'');
-  if(f.getAttribute('src')!==src) f.setAttribute('src',src);
+  if(f.getAttribute('src')!==src){
+    const load=$('rdrLoad'); if(load) load.hidden=false;
+    f.setAttribute('src',src);
+  }
   $('rdr').hidden=false; readerOpen=true;
   syncReaderInset();
   try{ if(!(history.state&&history.state.rdr)) history.pushState({rdr:1},'','#quran-reader'); }catch(e){}
@@ -919,10 +925,10 @@ function openReader(sura){
 function closeReader(fromPop){
   const el=$('rdr'); if(!el||el.hidden) return;
   el.hidden=true; readerOpen=false;
-  const f=$('rdrFrame'); f.setAttribute('src','about:blank');
+  try{ const w=$('rdrFrame').contentWindow; if(w && w.__rmAudio) w.__rmAudio.pause(); }catch(e){}
   if(!fromPop){ try{ history.back(); }catch(e){} }
 }
-$('rdrBack').onclick=()=>closeReader(false);
+$('rdrFrame').addEventListener('load',function(){ const l=$('rdrLoad'); if(l) l.hidden=true; });
 window.addEventListener('popstate',()=>{ if(readerOpen) closeReader(true); });
 document.addEventListener('click',function(e){
   const a=e.target.closest('a[href^="quran-reader.html"]');
@@ -1263,13 +1269,6 @@ if(!cfgOk){
   if(a){ a.setAttribute('controlsList','nodownload'); a.removeAttribute('controls'); a.addEventListener('contextmenu', block, true); }
 })();
 
-/* وضع القراءة جوه المصحف: نخفي زر الرجوع بتاع الإطار وهو شغال */
-window.addEventListener('message', function(e){
-  var d = e && e.data;
-  if(!d || typeof d !== 'object' || !('moamalatReadMode' in d)) return;
-  var b = document.getElementById('rdrBack');
-  if(b) b.style.visibility = d.moamalatReadMode ? 'hidden' : '';
-});
 </script>
 <script>
 /* PWA: تثبيت الموقع على الشاشة الرئيسية + شغل أوفلاين */
