@@ -115,6 +115,7 @@ header.top button.view{font-size:12px;padding:7px 13px;border-radius:999px;borde
 .meta .mname{font-weight:700;font-size:12.5px;color:var(--green)}
 .meta .mlink{font-size:11.5px;color:#2C6E54;text-decoration:underline;text-underline-offset:2px;word-break:break-all;min-width:0;direction:ltr;unicode-bidi:isolate}
 .meta .mlink.off{color:var(--muted);text-decoration:none}
+#recSel{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:var(--cream-2);font:inherit;font-size:14px;color:var(--ink)}
 
 </style>
 </head>
@@ -198,6 +199,19 @@ var APP_SETTINGS = (function(){
         </button>
       </div>
       <div class="status" id="dbState">…</div>
+    </section>
+
+    <section class="card">
+      <h3>تلاوات القراء <span class="n" id="recCount">0</span></h3>
+      <p class="sub">اختار القارئ وعدّل لينك أي سورة — اسم + لينك بس.</p>
+      <label class="fl" for="recSel">القارئ</label>
+      <select id="recSel"></select>
+      <ul class="list" id="recList" style="margin-top:12px"></ul>
+      <div class="row-actions">
+        <button class="btn primary" id="recSave">
+          <svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg> حفظ لينكات القارئ
+        </button>
+      </div>
     </section>
 
     <section class="card">
@@ -382,6 +396,8 @@ async function openApp(){
       items: Array.isArray(d.items) ? d.items : []
     };
     lastSaved = d.updatedAt ? new Date(d.updatedAt).toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'}) : '';
+    data.__reciters = Array.isArray(d.reciters) ? d.reciters : [];
+    data.__tracks = (d.tracks && typeof d.tracks === 'object') ? d.tracks : {};
     okState();
     if(!data.items.length){
       data = JSON.parse(JSON.stringify(SEED));
@@ -392,7 +408,7 @@ async function openApp(){
     handleDbError(err);
     data = localLoad();
   }
-  render(); paintSettings();
+  render(); paintSettings(); paintReciters();
 }
 
 /* ---------- الدخول ---------- */
@@ -631,6 +647,47 @@ function toast(m){
   const el = $('toast'); el.textContent = m; el.classList.add('show');
   clearTimeout(tT); tT = setTimeout(() => el.classList.remove('show'), 3000);
 }
+
+/* ---------- تلاوات القراء ---------- */
+let ADMIN_RECITERS = [], REC_LINKS = {}, recCur = '';
+function paintReciters(){
+  const sel = $('recSel'); if(!sel) return;
+  ADMIN_RECITERS = (data && data.__reciters) || [];
+  sel.innerHTML = ADMIN_RECITERS.map(r => '<option value="' + esc(r.id) + '">' + esc(r.name) + '</option>').join('');
+  if(!ADMIN_RECITERS.length){ sel.innerHTML = '<option value="">مفيش قراء</option>'; }
+  if(!recCur || !ADMIN_RECITERS.some(r => r.id === recCur)) recCur = ADMIN_RECITERS.length ? ADMIN_RECITERS[0].id : '';
+  sel.value = recCur;
+  renderRecRows();
+}
+function renderRecRows(){
+  const ul = $('recList'); if(!ul) return;
+  const links = (data && data.__tracks && data.__tracks[recCur]) || {};
+  const rows = (data && data.items) || [];
+  $('recCount').textContent = rows.length;
+  ul.innerHTML = rows.map(function(it){
+    const sura = it.sura || 0;
+    const url = links[String(sura)] || '';
+    return '<li class="row" data-sura="' + sura + '">' +
+      '<div class="head"><span class="ord">' + arNum(sura) + '</span><span class="fname" style="padding:8px 4px">' + esc(it.name) + '</span></div>' +
+      '<div class="arow"><input type="url" class="rlink" value="' + esc(url) + '" placeholder="اللينك (https://…)" dir="ltr"></div>' +
+      '</li>';
+  }).join('');
+}
+function arNum(n){ return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+$('recSel').addEventListener('change', function(e){ recCur = e.target.value; renderRecRows(); });
+$('recSave').onclick = async function(){
+  if(!recCur) return toast('اختار القارئ');
+  const links = {};
+  document.querySelectorAll('#recList .row').forEach(function(li){
+    const v = li.querySelector('.rlink').value.trim();
+    if(v) links[li.dataset.sura] = v;
+  });
+  try{
+    await api('/api/tracks/' + encodeURIComponent(recCur), {method:'PUT', body: JSON.stringify({links: links})});
+    data.__tracks[recCur] = links;
+    toast('اتحفظت لينكات القارئ');
+  }catch(err){ toast((err && err.message) || 'الحفظ فشل'); }
+};
 
 init();
 
