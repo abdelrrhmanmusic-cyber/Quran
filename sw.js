@@ -1,7 +1,7 @@
 /* معاملات One — service worker
    الصفحة والملفات بتتخزن أول مرة، وبيانات المحتوى والتلاوات بتتخزن بعد أول استخدام. */
 
-var V = 'v2';
+var V = 'v3';
 var SHELL = 'mo-shell-' + V;
 var DATA  = 'mo-data-' + V;
 var MEDIA = 'mo-media-' + V;
@@ -112,6 +112,22 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(networkFirst(DATA, req).catch(function () {
       return new Response('{}', { headers: { 'Content-Type': 'application/json' } });
     }));
+    return;
+  }
+
+
+  /* بيانات الموقع من الـ API: نعرض المخزّن فورًا ونجدّد في الخلفية */
+  if (url.pathname === '/api/content' && url.hostname.endsWith('.workers.dev') && !req.headers.get('authorization')) {
+    e.respondWith((async function () {
+      var c = await caches.open(DATA);
+      var hit = await c.match(req, { ignoreVary: true });
+      var net = fetch(req).then(function (res) {
+        if (res && res.status === 200) { c.put(req, res.clone()).catch(function () {}); }
+        return res;
+      });
+      if (hit) { net.catch(function () {}); return hit; }
+      return net;
+    })());
     return;
   }
 
