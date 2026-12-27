@@ -748,7 +748,7 @@ function paintTime(){
 }
 function loadFor(it,autoplay){
   if(!audioSrc(it)) return;
-  if(playingId!==it.id){
+  if(playingId!==it.id || audio.getAttribute('src')!==audioSrc(it)){
     playingId=it.id;
     audio.src=audioSrc(it);
     $('pName').textContent=it.name;
@@ -767,7 +767,9 @@ function playItem(it){ if(!audioSrc(it)) return; openSheet(it,true); }
   sel.addEventListener('change',function(e){
     reciter=e.target.value||'saber';
     try{ audio.pause(); }catch(err){}
-    if(openId){ $('sheet').hidden=true; openId=null; }
+    try{ audio.removeAttribute('src'); audio.load(); }catch(err){}
+    playingId=null; openId=null;
+    $('sheet').hidden=true; $('player').hidden=true;
     render();
     toast('التلاوات بصوت '+reciterName(reciter));
   });
