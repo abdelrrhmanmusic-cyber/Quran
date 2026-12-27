@@ -108,6 +108,14 @@ header.top button.view{font-size:12px;padding:7px 13px;border-radius:999px;borde
 @media(max-width:430px){header.top{gap:8px}header.top h1{font-size:15px}header.top .tt p{display:none}header.top .view{font-size:11px;padding:6px 9px}}
 .noimg{width:42px;height:56px;border-radius:8px;border:1px dashed #CFD6CB;display:grid;place-items:center;color:#9FB0A2;font-size:17px;flex-shrink:0;background:#fff}
 [hidden]{display:none!important}
+
+/* اسم العنصر ولينكه */
+.row{grid-template-areas:"grip head del" "grip audio del" "grip meta del"}
+.meta{grid-area:meta;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding-top:7px;border-top:1px dashed var(--line);min-width:0}
+.meta .mname{font-weight:700;font-size:12.5px;color:var(--green)}
+.meta .mlink{font-size:11.5px;color:#2C6E54;text-decoration:underline;text-underline-offset:2px;word-break:break-all;min-width:0;direction:ltr;unicode-bidi:isolate}
+.meta .mlink.off{color:var(--muted);text-decoration:none}
+
 </style>
 </head>
 <body>
@@ -121,67 +129,31 @@ header.top button.view{font-size:12px;padding:7px 13px;border-radius:999px;borde
    لو config.js مش موجود أو فيه قيمة ناقصة، بياخد القيم الاحتياطية
    اللي تحت دي (مشروع moamalat-one).
    ============================================================ */
+/* ============================================================
+   ⚙️  الإعدادات
+   ============================================================ */
 var APP_SETTINGS = (function(){
-  var FB_FALLBACK = {
-    apiKey: "AIzaSyBiiVauIfMhqFbjAwmKaKd5OYhQ8nuOPT5",
-    authDomain: "moamalat-one.firebaseapp.com",
-    databaseURL: "https://moamalat-one-default-rtdb.firebaseio.com",
-    projectId: "moamalat-one",
-    storageBucket: "moamalat-one.firebasestorage.app",
-    messagingSenderId: "73226630453",
-    appId: "1:73226630453:web:dab4473e64f81cffdf087c",
-    measurementId: "G-VT30R95LYh"
-  };
-  var CL_FALLBACK = { cloudName: "opb5bwgd", uploadPreset: "" };   // الـ preset لسه مش معروف — لازم يكون Unsigned
+  var API_FALLBACK = "https://moamalat-quran-api.abdelrrhmanmusic.workers.dev";
 
-  var src = {}, fromFile = false;
+  var src = {};
   try{
     if(typeof APP_CONFIG !== 'undefined' && APP_CONFIG) src = APP_CONFIG;
     else if(window.APP_CONFIG) src = window.APP_CONFIG;
     else if(window.CONFIG) src = window.CONFIG;
-    fromFile = !!(src && typeof src === 'object' && Object.keys(src).length);
   }catch(e){}
 
-  function firstObj(){
-    for(var i=0;i<arguments.length;i++){
-      var c = arguments[i];
-      if(c && typeof c === 'object' && (c.apiKey || c.projectId)) return c;
-    }
-    return null;
-  }
   function str(){
     for(var i=0;i<arguments.length;i++){
       var v = arguments[i];
-      if(typeof v === 'string' && v.trim()) return v.trim();
+      if(typeof v === 'string' && v.trim()) return v.trim().replace(/\/+$/,'');
     }
     return '';
   }
 
-  var fb = firstObj(src.firebaseConfig, src.firebase, src.config, src,
-                    window.firebaseConfig, window.FIREBASE_CONFIG) || {};
-  var cl = (src.cloudinary && typeof src.cloudinary === 'object') ? src.cloudinary
-         : (src.cloud && typeof src.cloud === 'object') ? src.cloud
-         : (src.CLOUDINARY && typeof src.CLOUDINARY === 'object') ? src.CLOUDINARY : {};
+  var api = (src.api && typeof src.api === 'object') ? src.api : {};
+  var base = str(api.base, api.url, api.endpoint, src.apiBase, src.API_BASE, src.api, API_FALLBACK);
 
-  var firebaseCfg = {};
-  Object.keys(FB_FALLBACK).forEach(function(k){ firebaseCfg[k] = str(fb[k], FB_FALLBACK[k]); });
-
-  var cloudName = str(cl.cloudName, cl.cloud_name, cl.name, cl.cloud,
-                      src.cloudName, src.cloud_name, src.cloudinaryCloudName,
-                      src.CLOUDINARY_CLOUD_NAME, window.CLOUDINARY_CLOUD_NAME,
-                      typeof src.cloudinary === 'string' ? src.cloudinary : '',
-                      CL_FALLBACK.cloudName);
-  var uploadPreset = str(cl.uploadPreset, cl.upload_preset, cl.preset,
-                         src.uploadPreset, src.upload_preset, src.cloudinaryUploadPreset,
-                         src.CLOUDINARY_UPLOAD_PRESET, window.CLOUDINARY_UPLOAD_PRESET,
-                         CL_FALLBACK.uploadPreset);
-
-  return {
-    firebase: firebaseCfg,
-    cloudinary: { cloudName: cloudName, uploadPreset: uploadPreset },
-    sdkVersion: "10.12.5",
-    fromFile: fromFile
-  };
+  return { apiBase: base || API_FALLBACK };
 })();
 </script>
 
@@ -200,10 +172,11 @@ var APP_SETTINGS = (function(){
   <!-- login -->
   <section class="login" id="login" hidden>
     <div class="lock"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
-    <h2>دخول لوحة التحكم</h2>
-    <p>سجّل دخول بحساب الأدمن اللي عملته في Firebase</p>
+    <h2 id="loginTitle">دخول لوحة التحكم</h2>
+    <p id="loginSub">سجّل دخول بحساب الأدمن (إيميل وكلمة سر)</p>
     <input type="email" id="email" placeholder="الإيميل" autocomplete="username" dir="ltr">
     <input type="password" id="pass" placeholder="كلمة السر" autocomplete="current-password" style="margin-top:8px">
+    <input type="password" id="pass2" placeholder="تأكيد كلمة السر" autocomplete="new-password" style="margin-top:8px" hidden>
     <button id="loginBtn">دخول</button>
     <div class="hint" id="setupNote" hidden></div>
   </section>
@@ -213,7 +186,7 @@ var APP_SETTINGS = (function(){
 
     <section class="card">
       <h3>التلاوات <span class="n" id="count">0</span></h3>
-      <p class="sub">كل تلاوة باسمها وترتيبها — اسحب من ⠿ لتغيير الترتيب. التغييرات بتتحفظ لوحدها.</p>
+      <p class="sub">كل تلاوة باسمها ولينكها ظاهرين — اسحب من ⠿ لتغيير الترتيب. التغييرات بتتحفظ لوحدها.</p>
       <ul class="list" id="list"></ul>
       <div class="empty" id="empty" hidden>مفيش محتوى لسه — اضغط «إضافة تلاوة» وابدأ.</div>
       <div class="row-actions">
@@ -261,10 +234,10 @@ var APP_SETTINGS = (function(){
     <section class="card">
       <h3>إزاي ينشر</h3>
       <p class="sub" style="margin-bottom:0">
-        ارفع <b>index.html</b> و<b>admin.html</b> في نفس الفولدر على أي استضافة (Vercel أو GitHub Pages أو Netlify) — وافتحهم من لينك https، مش من ملف على الجهاز.<br>
-        البيانات بتتحفظ في <b>Firestore</b> والصور على <b>Cloudinary</b>، فأي إضافة من هنا بتظهر لكل الزوار على طول.
+        الموقع منشور على Vercel من نفس الريبو، وأي تعديل من هنا بيظهر لكل الزوار على طول.<br>
+        البيانات بتتحفظ على <b>Cloudflare</b> (Worker + D1) — مفيش أي خدمة تانية في النص.
       </p>
-    </section>
+</section>
   </div>
 </main>
 
@@ -274,8 +247,8 @@ var APP_SETTINGS = (function(){
     <h3>إضافة تلاوة <button class="x" id="mClose" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h3>
     <label class="fl" for="mName">الاسم</label>
     <input type="text" id="mName" placeholder="مثال: سورة الكهف">
-    <label class="fl" for="mAudio">رابط صوت (اختياري)</label>
-    <input type="url" id="mAudio" placeholder="https://...mp3" dir="ltr">
+    <label class="fl" for="mAudio">اللينك (اختياري)</label>
+    <input type="url" id="mAudio" placeholder="https://..." dir="ltr">
     <div class="row-actions">
       <button class="btn primary" id="mSave" style="flex:1">
         <svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg> إضافة
@@ -284,210 +257,174 @@ var APP_SETTINGS = (function(){
   </div>
 </div>
 
-<input type="file" id="audioFile" accept="audio/*,.mp3,.m4a,.ogg,.wav" hidden>
 
 <div class="toast" id="toast"></div>
 
 <script>
 /* ============================================================
-   الإعدادات بتتقرأ من config.js (APP_SETTINGS) فوق في أول الملف.
-   البيانات بتتحفظ في Firestore (مجموعة واحدة: quran_gift / مستند main)
-   والصوت بيروح Cloudinary واللينك بس اللي بيتحفظ.
+   لوحة التحكم — البيانات بتتحفظ في Cloudflare (Worker + D1)
+   الإعدادات بتتقرأ من config.js (APP_SETTINGS.apiBase)
    ============================================================ */
 
-const COLLECTION = 'quran_gift';        // مجموعة واحدة في Firestore
-const DOC_ID     = 'main';              // مستند واحد: نصوص الصفحة + قائمة الصور
-const KEY        = 'moamalat_gift_v3';  // للتخزين المحلي في وضع المعاينة بس
+const API_BASE  = String(APP_SETTINGS.apiBase || '').replace(/\/+$/, '');
+const TOKEN_KEY = 'moamalat_admin_token_v1';
+const KEY       = 'moamalat_gift_v3';   // للتخزين المحلي في وضع المعاينة بس
 
 const SEED = {"v": 3, "settings": {"title": "هدية من معاملات One", "lead": "مصحف رقمي بين يديك — اسمع، اقرأ، ونزّل الصفحات متى شئت"}, "items": [{"id": "it-demo1", "name": "سورة الفاتحة", "img": "data:image/jpeg;base64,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", "audio": "embed:demo1", "order": 0}]};
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-let mode = 'preview';   // preview = محلي · cloud = Firestore
-let db = null, auth = null, user = null, data = null;
+let data = null, user = null, token = '';
 let saveTimer = null, lastSaved = '';
+let setupMode = false;
 
-/* ---------- الإعدادات الناقصة ---------- */
-const CFG_FB  = APP_SETTINGS.firebase;
-const CFG_CL  = APP_SETTINGS.cloudinary;
+/* ---------- الاتصال بالسيرفر ---------- */
+function apiReady(){ return !!API_BASE; }
 
-function missingCfg(){
-  const miss = [], c = CFG_FB || {};
-  ['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'].forEach(k => {
-    if(!String(c[k] || '').trim()) miss.push(k);
-  });
-  if(!String(CFG_CL.cloudName || '').trim())    miss.push('cloudName');
-  if(!String(CFG_CL.uploadPreset || '').trim()) miss.push('uploadPreset');
-  return miss;
-}
-function fbReady(){
-  const c = CFG_FB || {};
-  return !!(String(c.apiKey||'').trim() && String(c.projectId||'').trim() && String(c.appId||'').trim());
-}
-function cloudReady(){
-  return !!(String(CFG_CL.cloudName||'').trim() && String(CFG_CL.uploadPreset||'').trim());
-}
-function showCfgNote(){
-  const el = $('cfgNote'), notes = [];
-  const missFb = ['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId']
-    .filter(k => !String(CFG_FB[k] || '').trim());
-  const missCl = [];
-  if(!String(CFG_CL.cloudName || '').trim())    missCl.push('cloudName');
-  if(!String(CFG_CL.uploadPreset || '').trim()) missCl.push('uploadPreset');
-
-  if(missFb.length){
-    notes.push('<b>إعدادات Firebase ناقصة:</b> ' + missFb.map(esc).join(' · ') +
-      '<br>حطّها في ملف <b>config.js</b>. لحد ما تكمّلها، اللوحة بتشتغل بمعاينة محلية والصور بتتحفظ في المتصفح بس.');
+async function api(path, opts){
+  const o = Object.assign({cache: 'no-store'}, opts || {});
+  const headers = Object.assign({'Content-Type': 'application/json'}, (opts && opts.headers) || {});
+  if(token) headers['Authorization'] = 'Bearer ' + token;
+  o.headers = headers;
+  let r;
+  try{ r = await fetch(API_BASE + path, o); }
+  catch(e){ const err = new Error('مفيش اتصال بالسيرفر — اتأكد من الإنترنت'); err.offline = true; throw err; }
+  let j = null;
+  try{ j = await r.json(); }catch(e){}
+  if(!r.ok){
+    const err = new Error((j && j.error) || ('خطأ من السيرفر (' + r.status + ')'));
+    err.status = r.status;
+    throw err;
   }
-  if(missCl.length){
-    notes.push('<b>رفع الصوت محتاج قيم Cloudinary:</b> ' + missCl.map(esc).join(' · ') +
-      '<br>حطّها في ملف <b>config.js</b> — والـ Upload preset لازم يكون نوعه Unsigned. باقي اللوحة شغالة عادي، بس مفيش رفع صوت.');
-  }
-  const preset = String(CFG_CL.uploadPreset || '');
-  if(preset && /[^\w.\-]/.test(preset)){
-    notes.push('<b>اسم الـ Upload preset فيه حروف مش مسموحة:</b> «' + esc(preset) + '» — Cloudinary مش بيقبل مسافات ولا عربي في اسم الـ preset. راجع الاسم بالظبط من Cloudinary ← Settings ← Upload ← Upload presets، وتأكد إن Signing mode = Unsigned.');
-  }
-  if(!notes.length){ el.hidden = true; el.innerHTML = ''; return; }
-  el.hidden = false;
-  el.innerHTML = notes.join('<br><br>');
+  return j;
 }
 
-/* ---------- حالة قاعدة البيانات ---------- */
+/* ---------- حالة الحفظ ---------- */
 function setDbState(txt, bad){
   const el = $('dbState'); if(!el) return;
   el.textContent = txt;
   el.classList.toggle('bad', !!bad);
 }
 function okState(){
-  setDbState('متصل بـ Firestore — كل التغييرات محفوظة' + (lastSaved ? ' · آخر حفظ ' + lastSaved : ''));
+  setDbState('متصل بـ Cloudflare — كل التغييرات محفوظة' + (lastSaved ? ' · آخر حفظ ' + lastSaved : ''));
 }
 function handleDbError(err){
-  const code = (err && err.code) || '';
-  let msg = 'حصلت مشكلة في الحفظ — جرّب تاني.';
-  if(code.indexOf('permission-denied') > -1)
-    msg = 'مش مسموح بالكتابة في Firestore — اتأكد إنك مسجّل دخول بحساب الأدمن، وإن قواعد Firestore متظبطة زي ورقة الخطوات.';
-  else if(code.indexOf('unauthenticated') > -1)
-    msg = 'لازم تسجّل دخول تاني بحساب الأدمن.';
-  else if(code.indexOf('unavailable') > -1 || code.indexOf('failed-precondition') > -1)
-    msg = 'مفيش اتصال بـ Firestore — اتأكد من الإنترنت ومن إن Firestore متفعّل في المشروع.';
-  else if(code.indexOf('not-found') > -1)
-    msg = 'مش لاقي المشروع — راجع projectId في الإعدادات.';
-  else if(code.indexOf('invalid-argument') > -1)
-    msg = 'البيانات كبيرة أو فيها حاجة غلط — جرّب تقلّل الصور.';
+  const s = (err && err.status) || 0;
+  let msg = (err && err.message) || 'حصلت مشكلة في الحفظ — جرّب تاني.';
+  if(s === 401){ msg = 'الجلسة انتهت — سجّل دخول تاني.'; clearToken(); showLogin(); }
+  else if(err && err.offline) msg = 'مفيش اتصال — اتأكد من الإنترنت.';
   setDbState(msg, true);
   toast(msg);
 }
 
-/* ---------- تحميل SDK ---------- */
-function loadScript(src){
-  return new Promise((res, rej) => {
-    const s = document.createElement('script');
-    s.src = src; s.async = true;
-    s.onload = () => res(); s.onerror = () => rej(new Error(src));
-    document.head.appendChild(s);
-  });
+function setToken(t){
+  token = t || '';
+  try{ t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); }catch(e){}
 }
-const SDK = () => 'https://www.gstatic.com/firebasejs/' + APP_SETTINGS.sdkVersion + '/';
+function clearToken(){ setToken(''); user = null; }
 
 /* ---------- بدء التشغيل ---------- */
 async function init(){
-  showCfgNote();
-  if(!fbReady()){
-    mode = 'preview';
-    openApp();
+  if(!apiReady()){
+    showLogin();
+    const n = $('setupNote');
+    if(n){ n.hidden = false; n.textContent = 'إعدادات السيرفر ناقصة: apiBase في ملف config.js'; }
     return;
   }
-  mode = 'cloud';
-  try{
-    await loadScript(SDK() + 'firebase-app-compat.js');
-    await loadScript(SDK() + 'firebase-firestore-compat.js');
-    await loadScript(SDK() + 'firebase-auth-compat.js');
-    if(!firebase.apps.length) firebase.initializeApp(CFG_FB);
-    db = firebase.firestore(); auth = firebase.auth();
-    auth.onAuthStateChanged(async u => {
-      user = u;
-      if(u){ await openApp(); } else { showLogin(); }
-    });
-  }catch(err){
-    console.warn('[firebase]', err);
-    mode = 'preview';
-    toast('مش قادر أحمّل Firebase — اللوحة هتشتغل بمعاينة محلية');
-    openApp();
+  const saved = (function(){ try{ return localStorage.getItem(TOKEN_KEY) || ''; }catch(e){ return ''; } })();
+  if(saved){
+    token = saved;
+    try{
+      const me = await api('/api/me');
+      user = { email: me.email };
+      await openApp();
+      return;
+    }catch(e){ clearToken(); }
   }
+  let users = 0;
+  try{ const st = await api('/api/state'); users = Number(st.users) || 0; }catch(e){}
+  if(!users) showSetup(); else showLogin();
 }
 
 function showLogin(){
+  setupMode = false;
   $('app').hidden = true;
   $('login').hidden = false;
   $('logoutBtn').hidden = true;
-  const miss = missingCfg().filter(x => x === 'apiKey' || x === 'authDomain' || x === 'projectId');
-  if(miss.length && $('cfgNote').hidden){
-    $('setupNote').hidden = false;
-    $('setupNote').innerHTML = 'الإعدادات ناقصة: <b>' + miss.map(esc).join(' · ') + '</b> — حطّها في ملف config.js.';
-  }else{
-    $('setupNote').hidden = true;
-  }
+  $('pass2').hidden = true;
+  $('loginTitle').textContent = 'دخول لوحة التحكم';
+  $('loginSub').textContent = 'سجّل دخول بحساب الأدمن (إيميل وكلمة سر)';
+  $('loginBtn').textContent = 'دخول';
+}
+
+function showSetup(){
+  setupMode = true;
+  $('app').hidden = true;
+  $('login').hidden = false;
+  $('logoutBtn').hidden = true;
+  $('pass2').hidden = false;
+  $('loginTitle').textContent = 'إنشاء حساب الأدمن';
+  $('loginSub').textContent = 'أول مرة بس: اكتب الإيميل وكلمة السر';
+  $('loginBtn').textContent = 'إنشاء الحساب';
 }
 
 async function openApp(){
   $('login').hidden = true;
   $('app').hidden = false;
-  $('logoutBtn').hidden = (mode !== 'cloud');
-  if(mode === 'cloud'){
-    setDbState('بيحمّل البيانات من Firestore…');
-    try{
-      const snap = await db.collection(COLLECTION).doc(DOC_ID).get();
-      if(snap.exists){
-        const d = snap.data() || {};
-        data = {
-          v: 3,
-          settings: (d.settings && typeof d.settings === 'object') ? d.settings : JSON.parse(JSON.stringify(SEED.settings)),
-          items: Array.isArray(d.items) ? d.items : []
-        };
-        lastSaved = d.updatedAt ? new Date(d.updatedAt).toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'}) : '';
-        okState();
-      }else{
-        data = JSON.parse(JSON.stringify(SEED));
-        await writeNow();
-        toast('اتعملت قاعدة البيانات بالمحتوى التجريبي');
-      }
-    }catch(err){
-      handleDbError(err);
-      data = localLoad();
+  $('logoutBtn').hidden = false;
+  setDbState('بيحمّل البيانات من Cloudflare…');
+  try{
+    const d = await api('/api/content');
+    data = {
+      v: 3,
+      settings: (d.settings && typeof d.settings === 'object') ? d.settings : JSON.parse(JSON.stringify(SEED.settings)),
+      items: Array.isArray(d.items) ? d.items : []
+    };
+    lastSaved = d.updatedAt ? new Date(d.updatedAt).toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'}) : '';
+    okState();
+    if(!data.items.length){
+      data = JSON.parse(JSON.stringify(SEED));
+      await writeNow();
+      toast('اتعملت قاعدة البيانات بالمحتوى التجريبي');
     }
-  }else{
+  }catch(err){
+    handleDbError(err);
     data = localLoad();
-    setDbState('وضع معاينة محلي: البيانات بتتحفظ في المتصفح بس — املأ إعدادات Firebase فوق عشان تتحفظ على السيرفر وتظهر لكل الزوار.', true);
   }
   render(); paintSettings();
 }
 
 /* ---------- الدخول ---------- */
-function authMsg(err){
-  const c = (err && err.code) || '';
-  if(c.indexOf('invalid-email') > -1) return 'الإيميل مش مكتوب صح';
-  if(c.indexOf('user-not-found') > -1) return 'مفيش حساب بالإيميل ده — ضيفه من Firebase ← Authentication ← Users';
-  if(c.indexOf('wrong-password') > -1 || c.indexOf('invalid-credential') > -1) return 'الإيميل أو كلمة السر غلط';
-  if(c.indexOf('too-many-requests') > -1) return 'محاولات كتير — استنى شوية وجرّب تاني';
-  if(c.indexOf('operation-not-allowed') > -1) return 'الدخول بالإيميل مش متفعّل — فعّله من Firebase ← Authentication ← Sign-in method';
-  if(c.indexOf('network') > -1) return 'مفيش اتصال — اتأكد من الإنترنت';
-  return 'مش قادر أدخل — جرّب تاني';
-}
 $('loginBtn').onclick = async () => {
-  if(mode !== 'cloud'){ openApp(); return; }
   const email = $('email').value.trim(), pass = $('pass').value;
   if(!email || !pass) return toast('اكتب الإيميل وكلمة السر');
+  if(setupMode){
+    if(pass !== $('pass2').value) return toast('كلمة السر مش متطابقة');
+    if(pass.length < 6) return toast('كلمة السر ٦ حروف على الأقل');
+  }
   const btn = $('loginBtn'), old = btn.textContent;
-  btn.disabled = true; btn.textContent = 'بيدخل…';
-  try{ await auth.signInWithEmailAndPassword(email, pass); }
-  catch(err){ toast(authMsg(err)); }
-  finally{ btn.disabled = false; btn.textContent = old; }
+  btn.disabled = true; btn.textContent = setupMode ? 'بيتعمل…' : 'بيدخل…';
+  try{
+    const res = setupMode
+      ? await api('/api/setup', {method:'POST', body: JSON.stringify({email: email, password: pass})})
+      : await api('/api/login', {method:'POST', body: JSON.stringify({email: email, password: pass})});
+    setToken(res.token);
+    user = { email: res.email };
+    $('pass').value = ''; $('pass2').value = '';
+    await openApp();
+    toast(setupMode ? 'اتعمل حساب الأدمن' : 'أهلاً بيك');
+  }catch(err){
+    toast((err && err.message) || 'مش قادر أدخل — جرّب تاني');
+  }finally{
+    btn.disabled = false; btn.textContent = old;
+  }
 };
 $('pass').addEventListener('keydown', e => { if(e.key === 'Enter') $('loginBtn').click(); });
 $('logoutBtn').onclick = async () => {
-  if(mode !== 'cloud' || !auth) return;
-  try{ await auth.signOut(); }catch(e){ toast('مش قادر أخرج — جرّب تاني'); }
+  try{ await api('/api/logout', {method:'POST'}); }catch(e){}
+  clearToken();
+  showLogin();
 };
 
 /* ---------- قراءة/كتابة ---------- */
@@ -503,11 +440,6 @@ function localLoad(){
 
 function save(now){
   if(!data) return;
-  if(mode !== 'cloud'){
-    try{ localStorage.setItem(KEY, JSON.stringify(data)); }
-    catch(e){ toast('مساحة المتصفح اتملت — امسح صورة كبيرة أو ارفعها على Cloudinary'); }
-    return;
-  }
   setDbState('بيتحفظ…');
   clearTimeout(saveTimer);
   if(now) writeNow();
@@ -515,15 +447,12 @@ function save(now){
 }
 
 async function writeNow(){
-  if(mode !== 'cloud' || !db || !data) return;
+  if(!data || !token) return;
   clearTimeout(saveTimer); saveTimer = null;
   try{
-    await db.collection(COLLECTION).doc(DOC_ID).set({
-      v: 3,
-      settings: data.settings || {},
-      items: data.items || [],
-      updatedAt: new Date().toISOString(),
-      updatedBy: (user && user.email) || ''
+    await api('/api/content', {
+      method: 'PUT',
+      body: JSON.stringify({ settings: data.settings || {}, items: data.items || [] })
     });
     lastSaved = new Date().toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'});
     okState();
@@ -543,16 +472,24 @@ function render(){
   its.forEach((it,i) => {
     const li = document.createElement('li');
     li.className = 'row'; li.dataset.id = it.id;
-    const isEmbed = (it.audio || '').indexOf('embed:') === 0;
+    const audio = it.audio || '';
+    const isEmbed = audio.indexOf('embed:') === 0;
+    const linkHtml = isEmbed
+      ? '<span class="mlink off">صوت مضمّن في الملف</span>'
+      : (audio
+          ? '<a class="mlink" href="' + esc(audio) + '" target="_blank" rel="noopener" dir="ltr">' + esc(audio) + '</a>'
+          : '<span class="mlink off">مفيش لينك</span>');
     li.innerHTML = `
       <button class="grip" aria-label="اسحب للترتيب"><svg viewBox="0 0 24 24"><path d="M8 7h.01M8 12h.01M8 17h.01M16 7h.01M16 12h.01M16 17h.01"/></svg></button>
-      <div class="head"><span class="ord">${i+1}</span><input type="text" class="fname" value="${esc(it.name)}" placeholder="الاسم"></div>
+      <div class="head"><span class="ord">${i+1}</span><input type="text" class="fname" value="${esc(it.name)}" placeholder="اسم السورة"></div>
       <button class="del" aria-label="حذف"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg></button>
       <div class="arow">
-        <input type="url" class="faudio" value="${esc(isEmbed ? '' : (it.audio || ''))}" placeholder="${isEmbed ? 'صوت مضمّن في الملف' : 'رابط صوت (اختياري)'}" dir="ltr">
-        <button type="button" class="upaudio" title="ارفع ملف صوت (MP3) من جهازك">رفع صوت</button>
+        <input type="url" class="faudio" value="${esc(isEmbed ? '' : audio)}" placeholder="${isEmbed ? 'صوت مضمّن في الملف' : 'اللينك (https://…)'}" dir="ltr">
       </div>
-      <div class="flags"><label><input type="checkbox" class="fdl"${it.dl === false ? '' : ' checked'}> التنزيل مسموح</label></div>`;
+      <div class="meta">
+        <span class="mname">${esc(it.name || 'بدون اسم')}</span>
+        ${linkHtml}
+      </div>`;
     list.appendChild(li);
   });
   bindRows();
@@ -562,24 +499,24 @@ function bindRows(){
   document.querySelectorAll('.row').forEach(li => {
     const id = li.dataset.id;
     const it = () => data.items.find(x => x.id === id);
+    function paintMeta(){
+      const x = it(); if(!x) return;
+      const nm = li.querySelector('.mname'); if(nm) nm.textContent = x.name || 'بدون اسم';
+      const ml = li.querySelector('.mlink'); if(!ml) return;
+      const a = x.audio || '';
+      if(a.indexOf('embed:') === 0){ ml.textContent = 'صوت مضمّن في الملف'; ml.removeAttribute('href'); ml.classList.add('off'); }
+      else if(!a){ ml.textContent = 'مفيش لينك'; ml.removeAttribute('href'); ml.classList.add('off'); }
+      else { ml.textContent = a; ml.setAttribute('href', a); ml.classList.remove('off'); }
+    }
     li.querySelector('.fname').addEventListener('input', e => {
-      const x = it(); if(!x) return; x.name = e.target.value; save();
+      const x = it(); if(!x) return; x.name = e.target.value; paintMeta(); save();
     });
     li.querySelector('.faudio').addEventListener('input', e => {
-      const x = it(); if(!x) return; x.audio = e.target.value.trim(); save();
-    });
-    li.querySelector('.upaudio').addEventListener('click', () => {
-      audioTargetId = id;
-      const inp = $('audioFile');
-      inp.value = '';
-      inp.click();
-    });
-    li.querySelector('.fdl').addEventListener('change', e => {
-      const x = it(); if(!x) return; x.dl = e.target.checked; save(true);
+      const x = it(); if(!x) return; x.audio = e.target.value.trim(); paintMeta(); save();
     });
     li.querySelector('.del').onclick = () => {
       if(!confirm('تحذف العنصر ده؟')) return;
-      data.items = data.items.filter(x => x.id !== id); reindex(); save(true); render(); toast('اتحذفت');
+      data.items = data.items.filter(x => x.id !== id); reindex(); save(true); render(); toast('اتحذف');
     };
     attachDrag(li);
   });
@@ -628,76 +565,6 @@ $('saveText').onclick = () => {
   save(true); toast('اتحفظت النصوص');
 };
 
-/* ---------- الرفع على Cloudinary (صور + صوت) ---------- */
-function cloudErr(status, raw){
-  const s = (raw || '').toLowerCase();
-  if(status === 401) return 'اسم الـ Cloud غلط — راجع cloudName في config.js';
-  if(status === 403) return 'الرفع مرفوض — اتأكد إن نوع الـ preset "Unsigned"';
-  if(status === 400 && s.indexOf('preset') > -1) return 'اسم الـ Upload preset غلط أو مش Unsigned — راجع uploadPreset في config.js';
-  if(status === 400 && (s.indexOf('unsupported') > -1 || s.indexOf('not allowed') > -1 || s.indexOf('invalid file') > -1 || s.indexOf('file format') > -1))
-    return 'نوع الملف ده مش مسموح في الـ preset — من Cloudinary ← Settings ← Upload ← الـ preset ← Allowed formats';
-  if(status === 413 || (status === 400 && (s.indexOf('size') > -1 || s.indexOf('too large') > -1))) return 'الملف أكبر من 100 ميجا (حد Cloudinary) — ارفعه من مكان تاني والصق اللينك في خانة الصوت';
-  if(status === 420 || status === 429) return 'وصلت لحد الخطة المجانية في Cloudinary — استنى شوية أو قلّل عدد الملفات';
-  return 'الرفع على Cloudinary فشل (' + status + ')' + (raw ? ' — ' + raw : '');
-}
-async function uploadToCloudinary(fileOrDataUrl, type){
-  const kind = type || 'auto';   // auto بيقبل أي نوع (صورة/صوت)
-  const fd = new FormData();
-  fd.append('file', fileOrDataUrl);
-  fd.append('upload_preset', CFG_CL.uploadPreset);
-  let r;
-  try{
-    r = await fetch('https://api.cloudinary.com/v1_1/' + encodeURIComponent(CFG_CL.cloudName) + '/' + kind + '/upload', {method:'POST', body:fd});
-  }catch(e){ throw new Error('مفيش اتصال بـ Cloudinary — اتأكد من الإنترنت'); }
-  if(!r.ok){
-    let raw = '';
-    try{ const j = await r.json(); raw = (j && j.error && j.error.message) || ''; }catch(e){}
-    throw new Error(cloudErr(r.status, raw));
-  }
-  const j = await r.json();
-  if(!j || !j.secure_url) throw new Error('Cloudinary مردّش لينك للملف — جرّب تاني');
-  return j.secure_url;
-}
-
-/* ---------- رفع ملف صوت من الجهاز ---------- */
-let audioTargetId = null;
-
-async function uploadAudioFor(id, file){
-  const it = data.items.find(x => x.id === id);
-  if(!it) return;
-  if(file && file.size > 100 * 1024 * 1024) return toast('الملف أكبر من 100 ميجا (حد Cloudinary) — ارفعه من مكان تاني والصق اللينك في خانة الصوت');
-  if(!cloudReady()){
-    const miss = [];
-    if(!String(CFG_CL.cloudName||'').trim())    miss.push('cloudName');
-    if(!String(CFG_CL.uploadPreset||'').trim()) miss.push('uploadPreset');
-    return toast('قبل ما ترفع صوت: حط ' + miss.join(' و ') + ' في ملف config.js');
-  }
-  const row = document.querySelector('.row[data-id="' + id + '"]');
-  const btn = row ? row.querySelector('.upaudio') : null;
-  const oldTxt = btn ? btn.textContent : '';
-  if(btn){ btn.disabled = true; btn.textContent = 'بترفع…'; }
-  try{
-    const url = await uploadToCloudinary(file, 'auto');
-    it.audio = url;                       // بنحط اللينك بعد النجاح بس — القيمة القديمة متتمسحش
-    const inp = row ? row.querySelector('.faudio') : null;
-    if(inp) inp.value = url;
-    save(true);
-    toast('اترفع الصوت واتحفظ');
-  }catch(err){
-    toast(err && err.message ? err.message : 'الرفع فشل — جرّب تاني');
-  }finally{
-    if(btn){ btn.disabled = false; btn.textContent = oldTxt; }
-  }
-}
-
-$('audioFile').addEventListener('change', e => {
-  const f = e.target.files && e.target.files[0];
-  const id = audioTargetId;
-  audioTargetId = null;
-  e.target.value = '';
-  if(f && id) uploadAudioFor(id, f);
-});
-
 /* ---------- إضافة تلاوة ---------- */
 function openModal(){
   $('mName').value = '';
@@ -725,7 +592,7 @@ $('mSave').onclick = async () => {
   toast('اتضافت التلاوة');
 };
 
-
+/* ---------- نسخة احتياطية ---------- */
 $('exportBtn').onclick = () => {
   const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
   const a = document.createElement('a');
