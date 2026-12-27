@@ -290,7 +290,7 @@ quran-madina-html[actions=""] quran-madina-html-header svg {
 </style>
 <script>
 /* restore the saved theme before the first paint */
-(function(){ try{ if(localStorage.getItem('qr-theme')==='dark') document.documentElement.setAttribute('data-theme','dark'); }catch(e){} })();
+(function(){ try{ if(localStorage.getItem('qr-theme2')==='dark') document.documentElement.setAttribute('data-theme','dark'); }catch(e){} })();
 </script>
 </head>
 <body>
@@ -2490,7 +2490,7 @@ var QMH_ASSETS = {};
     e.stopPropagation();
     var dark = root.getAttribute('data-theme') === 'dark';
     if (dark) root.removeAttribute('data-theme'); else root.setAttribute('data-theme','dark');
-    try { localStorage.setItem('qr-theme', dark ? 'light' : 'dark'); } catch(e) {}
+    try { localStorage.setItem('qr-theme2', dark ? 'light' : 'dark'); } catch(e) {}
     paint();
   });
 })();
