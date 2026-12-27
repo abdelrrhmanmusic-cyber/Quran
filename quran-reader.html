@@ -2607,6 +2607,22 @@ var QMH_ASSETS = {};
   -webkit-transition:background-color .1s linear, color .1s linear; transition:background-color .1s linear, color .1s linear; }
 #rm .rm-ayah .w.on{ background:#E3F4C9; color:#0A2B20; }
 
+
+/* قائمة اختيار القارئ المخصصة */
+.cdd{position:relative;flex:0 0 auto}
+.cdd-native{position:absolute!important;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px}
+#rm .cdd-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;height:36px;max-width:150px;padding:0 11px;border-radius:12px;border:1px solid #E5E0D0;background:#FFFDF8;color:#0F3E2E;font-family:'Rubik','Baloo',sans-serif;font-size:12.5px;font-weight:600;box-shadow:0 2px 6px rgba(15,62,46,.07);cursor:pointer}
+#rm .cdd.is-open .cdd-btn{border-color:#A6DE5C;box-shadow:0 0 0 3px rgba(166,222,92,.25)}
+#rm .cdd-chev{display:flex;align-items:center;flex-shrink:0}
+#rm .cdd-chev svg{width:14px;height:14px;stroke:#0F3E2E;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+#rm .cdd.is-open .cdd-chev svg{transform:rotate(180deg)}
+#rm .cdd-menu{position:absolute;z-index:80;top:calc(100% + 6px);inset-inline-end:0;min-width:170px;margin:0;padding:6px;list-style:none;background:#FFFDF8;border:1px solid #E5E0D0;border-radius:14px;box-shadow:0 14px 34px rgba(15,62,46,.16);max-height:min(60vh,300px);overflow:auto}
+#rm .cdd-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;font-family:'Rubik','Baloo',sans-serif;font-size:13px;color:#123A2D;cursor:pointer;white-space:nowrap}
+#rm .cdd-opt:hover{background:rgba(166,222,92,.16)}
+#rm .cdd-opt.is-on{background:rgba(166,222,92,.26);color:#0F3E2E;font-weight:700}
+#rm .cdd-tick{display:none;color:#0F3E2E}
+#rm .cdd-tick svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#rm .cdd-opt.is-on .cdd-tick{display:block}
 </style>
 <button id="readBtn" type="button" aria-label="وضع القراءة المتزامن" title="وضع القراءة">
   <svg viewBox="0 0 24 24"><path d="M12 6.5S9.5 4.5 4.5 4.5v13C9.5 17.5 12 19.5 12 19.5s2.5-2 7.5-2v-13c-5 0-7.5 2-7.5 2z"/><path d="M12 6.5v13"/></svg>
@@ -3023,6 +3039,63 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function(){});
   });
 }
+</script>
+
+<script>
+/* ---------- قائمة اختيار مخصصة (بدل select المتصفح) ---------- */
+function cddMount(selectId){
+  var sel=document.getElementById(selectId); if(!sel) return null;
+  var wrap=document.createElement('div'); wrap.className='cdd';
+  var btn=document.createElement('button'); btn.type='button'; btn.className='cdd-btn';
+  btn.setAttribute('aria-haspopup','listbox'); btn.setAttribute('aria-expanded','false');
+  var val=document.createElement('span'); val.className='cdd-val';
+  var chev=document.createElement('span'); chev.className='cdd-chev';
+  chev.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  btn.appendChild(val); btn.appendChild(chev);
+  var menu=document.createElement('ul'); menu.className='cdd-menu'; menu.setAttribute('role','listbox'); menu.hidden=true;
+  sel.parentNode.insertBefore(wrap, sel);
+  wrap.appendChild(sel); wrap.appendChild(btn); wrap.appendChild(menu);
+  sel.classList.add('cdd-native');
+  function sync(){
+    var opt=sel.options[sel.selectedIndex];
+    val.textContent=opt?opt.textContent:'';
+    menu.innerHTML='';
+    Array.prototype.forEach.call(sel.options,function(o){
+      var li=document.createElement('li');
+      li.className='cdd-opt'+(o.value===sel.value?' is-on':'');
+      li.setAttribute('role','option');
+      li.setAttribute('aria-selected', o.value===sel.value?'true':'false');
+      li.innerHTML='<span>'+o.textContent+'</span><span class="cdd-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span>';
+      li.addEventListener('click',function(e){
+        e.stopPropagation();
+        sel.value=o.value;
+        sel.dispatchEvent(new Event('change',{bubbles:true}));
+        close(); sync();
+      });
+      menu.appendChild(li);
+    });
+  }
+  function open(){ menu.hidden=false; btn.setAttribute('aria-expanded','true'); wrap.classList.add('is-open'); }
+  function close(){ menu.hidden=true; btn.setAttribute('aria-expanded','false'); wrap.classList.remove('is-open'); }
+  btn.addEventListener('click',function(e){ e.stopPropagation(); if(menu.hidden){ sync(); open(); } else { close(); } });
+  document.addEventListener('click',function(){ if(!menu.hidden) close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+  sync();
+  return { sync: sync, close: close };
+}
+
+(function(){
+  function mount(){
+    if(window.__rmcdd || !document.getElementById('rmReciter')) return;
+    window.__rmcdd = cddMount('rmReciter');
+    var rm = document.getElementById('rm');
+    if(rm && window.MutationObserver){
+      new MutationObserver(function(){ if(!rm.hidden && window.__rmcdd) window.__rmcdd.sync(); })
+        .observe(rm, {attributes:true, attributeFilter:['hidden']});
+    }
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+})();
 </script>
 </body>
 </html>
