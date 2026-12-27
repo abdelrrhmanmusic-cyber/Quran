@@ -335,6 +335,14 @@ footer .fbar{margin-top:var(--s5);padding-top:var(--s3);border-top:1px solid rgb
 #rdrLoad i{width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(15,62,46,.18);border-top-color:var(--green);
   animation:rdrspin .8s linear infinite;display:block}
 @keyframes rdrspin{to{transform:rotate(360deg)}}
+
+/* ============ app download ============ */
+.appdl{background:var(--cream);padding:var(--s5) var(--s4) calc(var(--s6) + env(safe-area-inset-bottom))}
+.appdl-in{max-width:520px;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-sm);padding:var(--s4);display:flex;flex-direction:column;align-items:center;gap:var(--s3)}
+.gp-badge{display:inline-flex;align-items:center;gap:10px;background:#0B0F14;color:#fff;border-radius:14px;padding:12px 18px;box-shadow:0 6px 18px rgba(8,36,28,.18)}
+.gp-mark{width:24px;height:24px;flex:0 0 auto;display:block}
+.gp-word{font-family:'Rubik',sans-serif;font-weight:600;font-size:17px;line-height:1;letter-spacing:.2px;white-space:nowrap}
+.appdl-btn{max-width:320px;margin-inline:auto;box-shadow:0 10px 22px rgba(15,62,46,.16)!important}
 </style>
 </head>
 <body>
@@ -388,6 +396,16 @@ var APP_SETTINGS = (function(){
     </div>
   </div>
 </header>
+
+<section class="appdl" id="appdl">
+  <div class="appdl-in">
+    <div class="gp-badge">
+      <svg class="gp-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.4 2.7v18.6c0 .5.5.8.9.5l14.2-9.3c.4-.3.4-.9 0-1.2L5.3 2.2c-.4-.3-.9 0-.9.5z" fill="#fff"/></svg>
+      <span class="gp-word">Google Play</span>
+    </div>
+    <a class="hbtn primary appdl-btn" href="https://pub-74833fa7cc484f3b85632259b7258e30.r2.dev/app/moamalat-one.apk" download="moamalat-one.apk" rel="noopener">تنزيل التطبيق</a>
+  </div>
+</section>
 </div>
 
 <div class="view" id="view-quran" data-view="quran" hidden>
