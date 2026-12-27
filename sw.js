@@ -1,7 +1,7 @@
 /* معاملات One — service worker
    الصفحة والملفات بتتخزن أول مرة، وبيانات المحتوى والتلاوات بتتخزن بعد أول استخدام. */
 
-var V = 'v1';
+var V = 'v2';
 var SHELL = 'mo-shell-' + V;
 var DATA  = 'mo-data-' + V;
 var MEDIA = 'mo-media-' + V;
@@ -14,7 +14,6 @@ var PRECACHE = [
 
 var AUDIO_HOSTS = ['mp3quran.net', 'everyayah.com'];
 var IMAGE_HOSTS = ['files.catbox.moe', 'res.cloudinary.com'];
-var SDK_HOSTS   = ['www.gstatic.com', 'www.googleapis.com'];
 var API_HOSTS   = ['api.quranpedia.net'];
 var AUDIO_MAX   = 40 * 1024 * 1024;   /* مش بنخزّن ملف صوت أكبر من كده */
 
@@ -105,12 +104,6 @@ self.addEventListener('fetch', function (e) {
   /* صور الهدية */
   if (hostIn(url, IMAGE_HOSTS)) {
     e.respondWith(cacheFirst(DATA, req, req.url));
-    return;
-  }
-
-  /* SDK فايربيز */
-  if (hostIn(url, SDK_HOSTS)) {
-    e.respondWith(cacheFirst(SHELL, req, req.url));
     return;
   }
 
