@@ -1,13 +1,13 @@
 /* معاملات One — service worker
    الصفحة والملفات بتتخزن أول مرة، وبيانات المحتوى والتلاوات بتتخزن بعد أول استخدام. */
 
-var V = 'v3';
+var V = 'v4';
 var SHELL = 'mo-shell-' + V;
 var DATA  = 'mo-data-' + V;
 var MEDIA = 'mo-media-' + V;
 
 var PRECACHE = [
-  './', './index.html', './quran-reader.html', './config.js',
+  './', './config.js',
   './manifest.json', './icon-192.png', './icon-512.png',
   './icon-maskable-512.png', './apple-touch-icon.png'
 ];
