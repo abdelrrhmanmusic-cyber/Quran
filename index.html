@@ -364,6 +364,10 @@ footer .fbar{margin-top:var(--s5);padding-top:var(--s3);border-top:1px solid rgb
 .dq-r{font-family:'Rubik',sans-serif;font-size:12.5px;color:var(--muted);margin:6px 0 0}
 .dq-note{font-family:'Rubik',sans-serif;font-size:12.5px;line-height:1.8;color:var(--muted);margin:6px 0 0}
 .dq-lead{font-family:'Rubik',sans-serif;font-size:13.5px;color:var(--muted);margin:14px 0 0}
+
+/* ============ رمز ﷺ ============ */
+@font-face{font-family:'SawGlyph';src:url('saw.woff2?v=1') format('woff2');font-display:swap;unicode-range:U+FDFA}
+.saw{font-family:'SawGlyph','Amiri',serif;font-weight:400;font-style:normal}
 </style>
 </head>
 <body>
@@ -1819,6 +1823,47 @@ function cddMount(selectId){
   var inn=document.getElementById('dqIntroNabi'); if(inn) inn.textContent=D.nabi.intro;
   build('dqQuran', D.quran.rows);
   build('dqNabi', D.nabi.rows);
+})();
+</script>
+
+
+<script>
+/* ===== إظهار رمز ﷺ بخط فيه الرمز ===== */
+(function(){
+  var CH='\uFDFA';
+  function paint(root){
+    if(!root) return;
+    var walker=document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var nodes=[], n;
+    while((n=walker.nextNode())){
+      if(n.nodeValue && n.nodeValue.indexOf(CH)>=0){
+        var p=n.parentNode;
+        if(p && p.closest && p.closest('.saw')) continue;
+        if(p && /^(SCRIPT|STYLE)$/.test(p.nodeName)) continue;
+        nodes.push(n);
+      }
+    }
+    nodes.forEach(function(node){
+      var parts=node.nodeValue.split(CH);
+      if(parts.length<2) return;
+      var frag=document.createDocumentFragment();
+      for(var i=0;i<parts.length;i++){
+        if(i>0){
+          var sp=document.createElement('span');
+          sp.className='saw'; sp.textContent=CH;
+          frag.appendChild(sp);
+        }
+        if(parts[i]) frag.appendChild(document.createTextNode(parts[i]));
+      }
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+  window.__paintSaw = paint;
+  paint(document.body);
+  var tabs=document.getElementById('adhkarTabs');
+  if(tabs) tabs.addEventListener('click', function(){ setTimeout(function(){ paint(document.getElementById('adhkarList')); }, 60); });
+  var dl=document.getElementById('adhkarList');
+  if(dl) setTimeout(function(){ paint(dl); }, 300);
 })();
 </script>
 
