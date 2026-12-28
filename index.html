@@ -568,7 +568,6 @@ var APP_SETTINGS = (function(){
   <section class="gwrap" aria-label="أدعية النبي ﷺ">
     <div class="gcard" id="sec-duas-nabi">
       <h2>أدعية النبي ﷺ</h2>
-      <p class="dlead" id="dqIntroNabi"></p>
       <div class="dqlist" id="dqNabi"></div>
     </div>
   </section>
@@ -1820,7 +1819,6 @@ function cddMount(selectId){
   }
   var iq=document.getElementById('dqIntroQuran'); if(iq) iq.textContent=D.quran.intro;
   var oq=document.getElementById('dqOutroQuran'); if(oq) oq.textContent=D.quran.outro;
-  var inn=document.getElementById('dqIntroNabi'); if(inn) inn.textContent=D.nabi.intro;
   build('dqQuran', D.quran.rows);
   build('dqNabi', D.nabi.rows);
 })();
