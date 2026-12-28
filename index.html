@@ -549,7 +549,6 @@ var APP_SETTINGS = (function(){
   <section class="gwrap" aria-label="أدعية القرآن الكريم">
     <div class="gcard" id="sec-duas-quran">
       <h2>أدعية القرآن الكريم</h2>
-      <p class="dlead" id="dqIntroQuran"></p>
       <div class="dqlist" id="dqQuran"></div>
       <p class="doutro" id="dqOutroQuran"></p>
     </div>
@@ -1817,7 +1816,6 @@ function cddMount(selectId){
     host.innerHTML='';
     rows.forEach(function(it,k){ host.appendChild(row(k+1, it.name, it.parts)); });
   }
-  var iq=document.getElementById('dqIntroQuran'); if(iq) iq.textContent=D.quran.intro;
   var oq=document.getElementById('dqOutroQuran'); if(oq) oq.textContent=D.quran.outro;
   build('dqQuran', D.quran.rows);
   build('dqNabi', D.nabi.rows);
