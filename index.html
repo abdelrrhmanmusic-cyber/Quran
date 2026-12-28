@@ -342,7 +342,8 @@ footer .fbar{margin-top:var(--s5);padding-top:var(--s3);border-top:1px solid rgb
 
 /* ============ الأدعية ============ */
 .dlinks{max-width:560px;margin:14px auto 0}
-.dlink{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 16px;background:var(--cream);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);text-decoration:none;color:var(--ink);font-family:'Baloo',sans-serif;font-weight:600;font-size:17px;transition:border-color .18s,transform .12s ease}
+.dlink{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 16px;background:var(--cream);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);text-decoration:none;color:var(--ink);font-family:'Baloo',sans-serif;font-weight:600;font-size:17px;transition:border-color .18s,transform .12s ease,opacity .12s ease;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.dlink:active{transform:scale(.965);opacity:.88}
 .dlink:hover{border-color:#D9D3C2}
 .dlink+.dlink{margin-top:12px}
 .dlink svg{width:20px;height:20px;flex:0 0 auto;stroke:var(--green);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
